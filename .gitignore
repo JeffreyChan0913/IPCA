@@ -1,0 +1,24 @@
+# Local datasets, licensed extracts, downloaded third-party packages and outputs
+/data/
+/external/
+/results/
+*.csv
+*.csv.gz
+*.parquet
+*.duckdb
+*.duckdb.wal
+*.zip
+*.mat
+
+# Python environments, caches and machine-local files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.key
