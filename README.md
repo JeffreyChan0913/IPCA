@@ -1,5 +1,29 @@
 # Kelly–Palhares–Pruitt corporate bond IPCA: local TRACE research pipeline
 
+## Methods presentation and replication audit
+
+- [25-slide PDF presentation](docs/methods_deck.pdf), previewable on GitHub
+- [Standalone HTML presentation](docs/methods_deck.html), with Cantonese speaker notes
+- [Replication audit and remaining comparisons](docs/replication_audit.md)
+- [Machine-readable local coverage audit](docs/replication_audit.json)
+
+The presentation explains the data, all 29 characteristics, IPCA/ALS, statistical
+metrics and benchmark design. It intentionally excludes empirical findings.
+Download the HTML and open it in a browser: arrow keys navigate, `N` shows notes,
+`O` shows an overview and `F` enters fullscreen. No network connection is needed.
+
+The November 5, 2026 audit reran 37 passing tests and confirmed that the strict
+real-data run stops at its input contract. The main remaining task is completing
+and verifying the canonical feature/return panel. Existing alternative fields do
+not establish an exact ICE replication. The audit distinguishes implemented code
+from completed empirical tables, and documents unfinished paper comparisons.
+
+Reinspect existing local data without rebuilding the pipeline:
+
+```bash
+python audit_replication.py
+```
+
 ## Current default: strict paper configuration
 
 `run.py` now defaults to `--revision paper`. See `PAPER_CONFIGURATION.md` for

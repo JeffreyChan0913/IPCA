@@ -1,0 +1,198 @@
+{
+  "audited_at_utc": "2026-11-05T15:13:12.332802+00:00",
+  "scope": "Existing files only; finite counts do not certify feature definitions",
+  "panels": {
+    "osbap_stable": {
+      "rows": 1347263,
+      "first_month": "2002-08-31 00:00:00",
+      "last_month": "2020-12-31 00:00:00",
+      "complete_characteristic_rows": 0,
+      "finite_counts": {
+        "bond_age": 1347263,
+        "coupon": 1345491,
+        "face_value": 1347263,
+        "book_to_price": 1094376,
+        "debt_to_ebitda": 1056466,
+        "duration": 0,
+        "equity_momentum": 1147698,
+        "earnings_to_price": 1099151,
+        "equity_market_cap": 1167107,
+        "equity_volatility": 1147511,
+        "firm_total_debt": 1101249,
+        "bond_momentum": 863174,
+        "industry_momentum": 767045,
+        "momentum_rating": 0,
+        "book_leverage": 0,
+        "market_leverage": 0,
+        "turnover_volatility": 1122564,
+        "spread": 0,
+        "operating_leverage": 1057957,
+        "profitability": 1046503,
+        "profitability_change": 753822,
+        "rating": 0,
+        "distance_to_default": 0,
+        "bond_skewness": 682145,
+        "spread_momentum": 805512,
+        "spread_to_d2d": 0,
+        "bond_volatility": 910080,
+        "value_at_risk": 0,
+        "vix_beta": 0,
+        "credit_excess_return_osbap": 1347220,
+        "credit_excess_return_proxy": 1141194,
+        "duration_proxy": 1293065,
+        "spread_proxy": 1293065,
+        "rating_band_only": 1347263,
+        "book_leverage_no_minority_proxy": 1075414,
+        "market_leverage_no_minority_proxy": 1071893,
+        "naive_distance_to_default_proxy": 1095104,
+        "spread_to_d2d_proxy": 1055458,
+        "value_at_risk_proxy": 620719
+      },
+      "absent_columns": [
+        "credit_excess_return"
+      ],
+      "entirely_missing_characteristics": [
+        "duration",
+        "momentum_rating",
+        "book_leverage",
+        "market_leverage",
+        "spread",
+        "rating",
+        "distance_to_default",
+        "spread_to_d2d",
+        "value_at_risk",
+        "vix_beta"
+      ],
+      "alternative_counts": {
+        "credit_excess_return": {
+          "credit_excess_return_osbap": 1347220,
+          "credit_excess_return_proxy": 1141194
+        },
+        "duration": {
+          "duration_proxy": 1293065
+        },
+        "spread": {
+          "spread_proxy": 1293065
+        },
+        "rating": {
+          "rating_band_only": 1347263
+        },
+        "book_leverage": {
+          "book_leverage_no_minority_proxy": 1075414
+        },
+        "market_leverage": {
+          "market_leverage_no_minority_proxy": 1071893
+        },
+        "distance_to_default": {
+          "naive_distance_to_default_proxy": 1095104
+        },
+        "spread_to_d2d": {
+          "spread_to_d2d_proxy": 1055458
+        },
+        "value_at_risk": {
+          "value_at_risk_proxy": 620719
+        }
+      }
+    },
+    "repair_v2": {
+      "rows": 1756052,
+      "first_month": "2002-07-31 00:00:00",
+      "last_month": "2020-12-31 00:00:00",
+      "complete_characteristic_rows": 0,
+      "finite_counts": {
+        "bond_age": 0,
+        "coupon": 1727778,
+        "face_value": 0,
+        "book_to_price": 1171678,
+        "debt_to_ebitda": 1133670,
+        "duration": 0,
+        "equity_momentum": 1221121,
+        "earnings_to_price": 1178315,
+        "equity_market_cap": 1225097,
+        "equity_volatility": 1220916,
+        "firm_total_debt": 1182820,
+        "bond_momentum": 849792,
+        "industry_momentum": 648475,
+        "momentum_rating": 0,
+        "book_leverage": 0,
+        "market_leverage": 0,
+        "turnover_volatility": 1188436,
+        "spread": 0,
+        "operating_leverage": 1134884,
+        "profitability": 1117764,
+        "profitability_change": 800914,
+        "rating": 0,
+        "distance_to_default": 0,
+        "bond_skewness": 721450,
+        "spread_momentum": 832247,
+        "spread_to_d2d": 0,
+        "bond_volatility": 954491,
+        "value_at_risk": 0,
+        "vix_beta": 0,
+        "credit_excess_return_proxy": 1339561,
+        "duration_proxy": 1719304,
+        "spread_proxy": 1695527,
+        "book_leverage_no_minority_proxy": 1153124,
+        "market_leverage_no_minority_proxy": 1147464,
+        "naive_distance_to_default_proxy": 1174749,
+        "spread_to_d2d_proxy": 1153333,
+        "value_at_risk_proxy": 626437
+      },
+      "absent_columns": [
+        "credit_excess_return"
+      ],
+      "entirely_missing_characteristics": [
+        "bond_age",
+        "face_value",
+        "duration",
+        "momentum_rating",
+        "book_leverage",
+        "market_leverage",
+        "spread",
+        "rating",
+        "distance_to_default",
+        "spread_to_d2d",
+        "value_at_risk",
+        "vix_beta"
+      ],
+      "alternative_counts": {
+        "credit_excess_return": {
+          "credit_excess_return_proxy": 1339561
+        },
+        "duration": {
+          "duration_proxy": 1719304
+        },
+        "spread": {
+          "spread_proxy": 1695527
+        },
+        "rating": {},
+        "book_leverage": {
+          "book_leverage_no_minority_proxy": 1153124
+        },
+        "market_leverage": {
+          "market_leverage_no_minority_proxy": 1147464
+        },
+        "distance_to_default": {
+          "naive_distance_to_default_proxy": 1174749
+        },
+        "spread_to_d2d": {
+          "spread_to_d2d_proxy": 1153333
+        },
+        "value_at_risk": {
+          "value_at_risk_proxy": 626437
+        }
+      }
+    }
+  },
+  "strict_runs": {
+    "paper": {
+      "status": "blocked",
+      "canonical_input_present": false
+    },
+    "author_code": {
+      "status": "blocked",
+      "canonical_input_present": false
+    }
+  },
+  "verified_benchmark_input_present": false
+}
