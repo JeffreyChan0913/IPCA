@@ -1,0 +1,154 @@
+{
+  "experiment": "ml_osbap",
+  "status": "completed",
+  "exact_paper_replication": false,
+  "source": {
+    "rows": 1102569,
+    "columns": 381,
+    "first_date": "2002-07-31 00:00:00",
+    "last_date": "2022-11-30 00:00:00",
+    "sha256": "9db1ed027218980c1e529c6a8dfd30817284077e3a5efd969ce3c6a3182dcfb5",
+    "preprocessing": {
+      "provider_imputation": "Provider states missing characteristics are replaced by the monthly cross-sectional median before ranking. Finite released scores do not identify original complete cases.",
+      "provider_methods_url": "https://www.cesarerobotti.com/wp-content/uploads/2024/10/DNR_Bond_Anomalies.pdf",
+      "annotation": "Provenance clarified after the numerical run. Fits and observations are unchanged."
+    }
+  },
+  "sample": {
+    "attrition": [
+      {
+        "step": "formation_rows_in_period",
+        "retained": 961759,
+        "removed": 0
+      },
+      {
+        "step": "complete_29_scores",
+        "retained": 961759,
+        "removed": 0
+      },
+      {
+        "step": "raw_formation_analytics",
+        "retained": 745229,
+        "removed": 216530
+      },
+      {
+        "step": "formation_signal_available",
+        "retained": 745229,
+        "removed": 0
+      },
+      {
+        "step": "finite_target_return",
+        "retained": 702574,
+        "removed": 42655
+      },
+      {
+        "step": "return_previous_month_endpoint",
+        "retained": 702574,
+        "removed": 0
+      },
+      {
+        "step": "duration_at_least_quarter_year",
+        "retained": 702550,
+        "removed": 24
+      },
+      {
+        "step": "spread_20_to_2000_bps",
+        "retained": 690341,
+        "removed": 12209
+      }
+    ],
+    "monthly_size_screen_removed": 0,
+    "retained": 690341,
+    "months": 220,
+    "bonds": 17265,
+    "first_month": "2002-09-30 00:00:00",
+    "last_month": "2020-12-31 00:00:00",
+    "scores_complete_after_join": 690341,
+    "dts_floor_share": 0.3927131663916818,
+    "target_start_before_formation_month_end": 316934,
+    "target_end_before_calendar_month_end": 317934,
+    "max_absolute_unscaled_return": 1.7280079126358032,
+    "imputed_values": 0,
+    "reranked_values": 0
+  },
+  "individual_bonds": {
+    "total_r2": 0.4783615161980873,
+    "time_series_r2": 0.40750460981211056,
+    "cross_section_r2": 0.30919256030770215,
+    "relative_pricing_error": 0.4342574583394177,
+    "rows": 609202,
+    "months": 184,
+    "assets": 7128,
+    "supplemental_forecast_r2": -0.0007275622764570944
+  },
+  "managed_portfolios": {
+    "total_r2": 0.9907334406808688,
+    "time_series_r2": 0.8764167855855456,
+    "cross_section_r2": 0.9612681954414827,
+    "relative_pricing_error": 0.04957463630168231,
+    "rows": 5520,
+    "months": 184,
+    "assets": 30,
+    "supplemental_forecast_r2": -0.008531622639241787
+  },
+  "first_oos_month": "2005-09-30 00:00:00",
+  "last_oos_month": "2020-12-31 00:00:00",
+  "common_sample_benchmarks": {
+    "models": {
+      "MKT": {
+        "total_r2": 0.25854393731844716,
+        "time_series_r2": 0.32505226163189527,
+        "cross_section_r2": 0.21184620069803767,
+        "relative_pricing_error": 0.4509872027068456,
+        "rows": 277255,
+        "months": 172,
+        "assets": 2836,
+        "supplemental_forecast_r2": 0.002258833537357119
+      },
+      "FF": {
+        "total_r2": -0.04521716584510216,
+        "time_series_r2": -0.0722293815413956,
+        "cross_section_r2": -0.18322386962458417,
+        "relative_pricing_error": 0.61630712971178,
+        "rows": 277255,
+        "months": 172,
+        "assets": 2836,
+        "supplemental_forecast_r2": -0.001593328675628669
+      },
+      "IPCA": {
+        "total_r2": 0.3608999930717338,
+        "time_series_r2": 0.38871952381840413,
+        "cross_section_r2": 0.2815136593315896,
+        "relative_pricing_error": 0.307384474113774,
+        "rows": 277255,
+        "months": 172,
+        "assets": 2836,
+        "supplemental_forecast_r2": 0.003798292169668427
+      }
+    },
+    "factor_provenance": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_5_Factors_2x3_CSV.zip",
+      "archive_sha256": "17d7a575e71d6764a70ddec3f8d887756c0eebf3a60f64d6ba95d2adde3fed26",
+      "units": "Published percent divided by 100",
+      "vintage_note": "Downloaded current official history; not a frozen 2023 paper vintage"
+    },
+    "scope": "Individual bonds on common observations, comparison period ending 2019-12",
+    "missing": [
+      "Original-vintage BBW four-factor series",
+      "Managed/size-maturity/industry benchmark comparisons"
+    ]
+  },
+  "validation": {
+    "tests_passed": 46,
+    "monthly_design_rank_min": 30,
+    "max_design_condition": 52.83837504097104,
+    "all_als_converged": true,
+    "max_als_iterations": 140
+  },
+  "remaining": [
+    "Original ICE raw analytics/target and complete-case mask",
+    "Original BBW factor input",
+    "Managed/size-maturity/industry benchmark tables",
+    "K sweep, bootstrap, trading implementation/cost tables"
+  ]
+}

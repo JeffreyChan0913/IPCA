@@ -9,6 +9,8 @@
 *.duckdb.wal
 *.zip
 *.mat
+*.pkl
+*.pkl.gz
 
 # Python environments, caches and machine-local files
 __pycache__/

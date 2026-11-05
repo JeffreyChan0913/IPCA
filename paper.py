@@ -180,10 +180,13 @@ def managed_predictions(panel,predictions,profile='paper_text'):
     return pd.concat(frames,ignore_index=True)
 
 
-def evaluate_paper(panel,directory,profile='paper_text'):
+def evaluate_paper(panel,directory,profile='paper_text',experiment_specification=None):
     directory=Path(directory)
     directory.mkdir(parents=True,exist_ok=True)
     columns=settings.instruments(profile)
+    specification=settings.specification(profile)
+    if experiment_specification is not None:
+        specification.update(experiment_specification)
     if panel.duplicated(['bond_id','date']).any() or not np.isfinite(panel[columns+['return']].to_numpy(float)).all():
         raise ValueError('Paper model requires unique, finite complete-case observations')
     moments=sufficient_statistics(panel,columns)
@@ -193,7 +196,7 @@ def evaluate_paper(panel,directory,profile='paper_text'):
     if profile=='paper_text' and not dates.equals(pd.date_range(dates[0],dates[-1],freq='M')):
         raise ValueError('Missing calendar month in paper model panel')
     fingerprint=hashlib.sha256(pd.util.hash_pandas_object(panel,index=False).values.tobytes()
-        +json.dumps(settings.specification(profile),sort_keys=True).encode()
+        +json.dumps(specification,sort_keys=True).encode()
         +inspect.getsource(evaluate_paper).encode()+inspect.getsource(fit_als).encode()
         +inspect.getsource(paper_metrics).encode()+inspect.getsource(managed_predictions).encode()
         +inspect.getsource(fit_author_als).encode()+inspect.getsource(author_als_step).encode()).hexdigest()
@@ -234,8 +237,8 @@ def evaluate_paper(panel,directory,profile='paper_text'):
     managed=managed_predictions(panel,predictions,profile)
     metrics=dict(individual_bonds=paper_metrics(predictions,profile),managed_portfolios=paper_metrics(managed,profile),
         first_oos_month=str(predictions.date.min()),last_oos_month=str(predictions.date.max()),
-        specification=settings.specification(profile),
-        solver=settings.specification(profile)['solver'],
+        specification=specification,
+        solver=specification['solver'],
         missing_exhibits=['25 size/maturity portfolios','28 industry portfolios','MKT/BBW/FF rolling-benchmark comparison','Tangency portfolio and transaction-cost tables'])
     predictions.to_parquet(directory/'paper_predictions.parquet',index=False)
     managed.to_parquet(directory/'managed_predictions.parquet',index=False)

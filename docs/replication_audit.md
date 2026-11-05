@@ -1,5 +1,7 @@
 # Replication 排查
 
+> 後續更新：本報告記錄舊 panel 嘅狀態。新 ML 檔案已搵到並接入之前缺少嘅 features，獨立 `ml_osbap` 路線已有實際模型結果。見 [新資料更新](ml_osbap_update.md)。舊 panel 嘅 10 個空欄唔再代表新路線嘅資料狀態。
+
 核對日期：2026-11-05。核對基準：首次上載 GitHub 嘅 `5a70834`，以及本地實際 Parquet／run status。本次只新增診斷與方法簡報，冇調參去改寫歷史模型表現。
 
 ## 目前最大問題

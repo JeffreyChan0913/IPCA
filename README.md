@@ -1,5 +1,39 @@
 # Kelly–Palhares–Pruitt corporate bond IPCA: local TRACE research pipeline
 
+## New ML-feature route
+
+`--revision ml_osbap` reads the existing
+`../data/OSBAP_ML_Panel_Oct_2024.pkl`, projects only the 29 selected features,
+and caches them in Parquet. Supplied ML model forecasts never enter the design.
+The pickle reader allows only the inspected pandas/numpy serialization helpers.
+
+```bash
+python run.py --revision ml_osbap --stage audit
+python run.py --revision ml_osbap --stage all
+```
+
+This route preserves the provider's ranked scores and divides them by two.
+The provider replaces missing characteristics with monthly cross-sectional
+medians before ranking. Finite released scores therefore do not certify an
+original complete-case sample. This route performs no additional imputation.
+It joins formation month t to OSBAP returns ending in calendar month t+1 by
+exact CUSIP/month. Scaling uses raw OSBAP formation-month modified duration
+and credit spread with the author-code 4.25 conversion and 0.25 floor.
+Ranked duration/spread/DtS are never used for scaling or raw-value screens.
+The sample ends in December 2020 to retain the paper's end date, although the
+input ML panel continues through November 2022.
+
+The estimator uses all 29 features plus a constant, K=5, zero alpha, 36 initial
+training months, expanding estimation and the author-code metric conventions.
+MKT and official FF5 comparisons use common observations. BBW remains separate
+and unavailable until the original factor input is provided. See
+[new-data results and provenance](docs/ml_osbap_update.md).
+
+This is a declared ICE-feature/OSBAP-return adaptation. Provider ranking samples,
+raw analytics, return hedges, historical coverage and trading endpoints differ
+from the original paper. Strict `paper` and `author_code` inputs are not silently
+filled or marked verified. The methods presentation below still excludes findings.
+
 ## Methods presentation and replication audit
 
 - [25-slide PDF presentation](docs/methods_deck.pdf), previewable on GitHub

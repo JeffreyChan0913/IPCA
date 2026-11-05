@@ -23,11 +23,20 @@ from paper import run_paper
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--stage',choices=['inventory','audit','trace','features','model','all'],default='all')
-    parser.add_argument('--revision',choices=['paper','author_code','baseline','repair_v2','osbap_v1','osbap_stable'],default='paper')
+    parser.add_argument('--revision',choices=['paper','author_code','baseline','repair_v2','osbap_v1','osbap_stable','ml_osbap'],default='paper')
+    parser.add_argument('--ml-input',type=Path,default=config.RAW/'OSBAP_ML_Panel_Oct_2024.pkl')
     parser.add_argument('--paper-input',type=Path,default=config.ROOT/'data'/'paper_input.parquet')
     parser.add_argument('--paper-metadata',type=Path,default=config.ROOT/'data'/'paper_input.metadata.json')
     parser.add_argument('--paper-factors',type=Path,default=config.ROOT/'data'/'paper_factors.parquet')
     args=parser.parse_args()
+    if args.revision=='ml_osbap':
+        if args.stage in ['trace','inventory']:
+            parser.error('ML route accepts audit, features, model or all')
+        from ml_osbap import run_ml
+        config.PROCESSED=config.ROOT/'data'/'ml_osbap'
+        config.RESULTS=config.ROOT/'results'/'ml_osbap'
+        print(json.dumps(run_ml(args.ml_input,args.stage),indent=2))
+        return
     if args.revision in ['paper','author_code']:
         if args.stage in ['trace','features']:
             parser.error('Paper mode requires a canonical verified input; use legacy revisions explicitly for exploratory ETL')

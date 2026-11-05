@@ -42,14 +42,17 @@ def rolling_factor_predictions(panel,factors,columns):
     return pd.DataFrame(outputs,columns=['bond_id','date','return','contemporaneous','forecast'])
 
 
-def compare_observable_models(panel,ipca_predictions,factor_frame):
-    required=[name for names in [FACTOR_COLUMNS['BBW'],FACTOR_COLUMNS['FF']] for name in names]
+def compare_observable_models(panel,ipca_predictions,factor_frame,models=None):
+    models=list(FACTOR_COLUMNS) if models is None else list(models)
+    if not models or any(name not in FACTOR_COLUMNS for name in models):
+        raise ValueError('Choose explicit observable benchmark models')
+    required=list(dict.fromkeys(column for name in models for column in FACTOR_COLUMNS[name] if column!='mkt_bond'))
     missing=sorted(set(required)-set(factor_frame))
     if missing:
         raise ValueError(f'Missing benchmark factors; FF3+UMD is not FF5: {missing}')
     market=panel.groupby('date',as_index=False)['return'].mean().rename(columns={'return':'mkt_bond'})
     factors=market.merge(factor_frame[['date']+required],on='date',how='inner',validate='1:1')
-    outputs={name:rolling_factor_predictions(panel,factors,columns) for name,columns in FACTOR_COLUMNS.items()}
+    outputs={name:rolling_factor_predictions(panel,factors,FACTOR_COLUMNS[name]) for name in models}
     common=ipca_predictions[['bond_id','date']].drop_duplicates()
     for predictions in outputs.values():
         common=common.merge(predictions[['bond_id','date']],on=['bond_id','date'],how='inner',validate='1:1')
