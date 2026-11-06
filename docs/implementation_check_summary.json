@@ -1,0 +1,267 @@
+{
+  "numeric_checks": {
+    "individual_metrics": {
+      "reference": {
+        "total_r2": 0.4783614866402487,
+        "time_series_r2": 0.40750460976360414,
+        "cross_section_r2": 0.3091925589700315,
+        "relative_pricing_error": 0.43425745855315034
+      },
+      "max_abs_difference": 2.220446049250313e-15
+    },
+    "managed_metrics": {
+      "reference": {
+        "total_r2": 0.9907334406808688,
+        "time_series_r2": 0.8764167855855456,
+        "cross_section_r2": 0.9612681954414827,
+        "relative_pricing_error": 0.04957463630168231
+      },
+      "max_abs_difference": 0.0
+    },
+    "solver": [
+      {
+        "window": "early",
+        "months": 36,
+        "observations": 3600,
+        "step_max_fit_difference": 1.582067810090848e-15,
+        "converged_fit_rmse": 2.8111476832583386e-16,
+        "converged_fit_relative_rmse": 5.2499046928615514e-15,
+        "production_iterations": 33,
+        "reference_iterations": 33
+      },
+      {
+        "window": "late",
+        "months": 36,
+        "observations": 3600,
+        "step_max_fit_difference": 6.716849298982197e-15,
+        "converged_fit_rmse": 5.218032335460788e-16,
+        "converged_fit_relative_rmse": 8.49661287379767e-15,
+        "production_iterations": 33,
+        "reference_iterations": 33
+      }
+    ],
+    "timing": {
+      "rows": 690341,
+      "score_max_abs_difference": 0.0,
+      "return_max_abs_difference": 0.0,
+      "next_calendar_month": true
+    },
+    "validation_limit": "Independent NumPy/SciPy validation passed; MATLAB R2023a execution attempted but blocked by x86_64 Bad CPU type on this Mac",
+    "source_preprocessing": "Provider median-imputation remains; zero values are not classified as missing"
+  },
+  "matlab_check": {
+    "status": "blocked",
+    "attempted": true,
+    "runtime": "MATLAB R2023a x86_64",
+    "reason": "Intel executables return Bad CPU type in executable; runtime validation could not execute",
+    "fixture_driver": "check_matlab.py; local .mat inputs and original-author .m driver retained",
+    "no_system_changes": "Did not install Rosetta or replace MATLAB"
+  },
+  "metric_precision_fix": {
+    "previous": {
+      "individual_bonds": {
+        "total_r2": 0.4783615161980873,
+        "time_series_r2": 0.40750460981211056,
+        "cross_section_r2": 0.30919256030770215,
+        "relative_pricing_error": 0.4342574583394177,
+        "rows": 609202,
+        "months": 184,
+        "assets": 7128,
+        "supplemental_forecast_r2": -0.0007275622764570944
+      },
+      "managed_portfolios": {
+        "total_r2": 0.9907334406808688,
+        "time_series_r2": 0.8764167855855456,
+        "cross_section_r2": 0.9612681954414827,
+        "relative_pricing_error": 0.04957463630168231,
+        "rows": 5520,
+        "months": 184,
+        "assets": 30,
+        "supplemental_forecast_r2": -0.008531622639241787
+      }
+    },
+    "recomputed": {
+      "individual_bonds": {
+        "total_r2": 0.4783614866402489,
+        "time_series_r2": 0.4075046097636042,
+        "cross_section_r2": 0.3091925589700293,
+        "relative_pricing_error": 0.43425745855315034,
+        "rows": 609202,
+        "months": 184,
+        "assets": 7128,
+        "supplemental_forecast_r2": -0.000727618981137601
+      },
+      "managed_portfolios": {
+        "total_r2": 0.9907334406808688,
+        "time_series_r2": 0.8764167855855456,
+        "cross_section_r2": 0.9612681954414827,
+        "relative_pricing_error": 0.04957463630168231,
+        "rows": 5520,
+        "months": 184,
+        "assets": 30,
+        "supplemental_forecast_r2": -0.008531622639241787
+      }
+    },
+    "max_absolute_change": 2.9557838399085767e-08,
+    "predictions_changed": false
+  },
+  "controlled_results": {
+    "sample": {
+      "rows": 221710,
+      "months": 153,
+      "bonds": 7396,
+      "first_month": "2008-04-30 00:00:00",
+      "last_month": "2020-12-31 00:00:00",
+      "initial_training_months": 36,
+      "first_oos_month": "2011-04-30 00:00:00",
+      "min_cross_section": 35,
+      "small_month_removed_rows": 47,
+      "shared_features": [
+        "bond_age",
+        "coupon",
+        "face_value",
+        "book_to_price",
+        "debt_to_ebitda",
+        "equity_momentum",
+        "earnings_to_price",
+        "equity_market_cap",
+        "equity_volatility",
+        "firm_total_debt",
+        "bond_momentum",
+        "industry_momentum",
+        "turnover_volatility",
+        "operating_leverage",
+        "profitability",
+        "profitability_change",
+        "bond_skewness",
+        "spread_momentum",
+        "bond_volatility"
+      ],
+      "credit_return_correlation": 0.9728867729417138,
+      "mean_absolute_unscaled_return_difference": 0.004105992170182114,
+      "normalization": "Same monthly average-rank/(N-1)-0.5 transformation in every controlled case",
+      "scale": "Same OSBAP formation raw DtS denominator in every case",
+      "interpretation": "Controlled data-source swaps; not a reproduction of the original ICE experiment"
+    },
+    "cases": {
+      "ml19_osbap": {
+        "total_r2": 0.5244131679688494,
+        "time_series_r2": 0.4064976769428353,
+        "cross_section_r2": 0.3202562766780342,
+        "relative_pricing_error": 0.4271248409719176,
+        "rows": 189190,
+        "months": 117,
+        "assets": 1940,
+        "supplemental_forecast_r2": -0.0013224648761678282,
+        "case": "ml19_osbap",
+        "features": 19,
+        "first_oos_month": "2011-04-30 00:00:00",
+        "last_oos_month": "2020-12-31 00:00:00",
+        "all_converged": true
+      },
+      "local19_osbap": {
+        "total_r2": 0.5276533444469904,
+        "time_series_r2": 0.403924133213884,
+        "cross_section_r2": 0.3146735025820123,
+        "relative_pricing_error": 0.43145922769762785,
+        "rows": 189190,
+        "months": 117,
+        "assets": 1940,
+        "supplemental_forecast_r2": -0.001564565104017035,
+        "case": "local19_osbap",
+        "features": 19,
+        "first_oos_month": "2011-04-30 00:00:00",
+        "last_oos_month": "2020-12-31 00:00:00",
+        "all_converged": true
+      },
+      "ml19_local_return": {
+        "total_r2": 0.5498933780443336,
+        "time_series_r2": 0.44763773634006293,
+        "cross_section_r2": 0.3540782414189828,
+        "relative_pricing_error": 0.5165566558343496,
+        "rows": 189190,
+        "months": 117,
+        "assets": 1940,
+        "supplemental_forecast_r2": -0.0028061749431451677,
+        "case": "ml19_local_return",
+        "features": 19,
+        "first_oos_month": "2011-04-30 00:00:00",
+        "last_oos_month": "2020-12-31 00:00:00",
+        "all_converged": true
+      },
+      "local19_local_return": {
+        "total_r2": 0.5582071472068073,
+        "time_series_r2": 0.445981562232781,
+        "cross_section_r2": 0.3485863191097105,
+        "relative_pricing_error": 0.5327573113980548,
+        "rows": 189190,
+        "months": 117,
+        "assets": 1940,
+        "supplemental_forecast_r2": -0.004809808467496346,
+        "case": "local19_local_return",
+        "features": 19,
+        "first_oos_month": "2011-04-30 00:00:00",
+        "last_oos_month": "2020-12-31 00:00:00",
+        "all_converged": true
+      },
+      "ml29_osbap": {
+        "total_r2": 0.5274897433348196,
+        "time_series_r2": 0.4096197206423149,
+        "cross_section_r2": 0.3271285050911694,
+        "relative_pricing_error": 0.41472340935293095,
+        "rows": 189190,
+        "months": 117,
+        "assets": 1940,
+        "supplemental_forecast_r2": -0.0005738692881436247,
+        "case": "ml29_osbap",
+        "features": 29,
+        "first_oos_month": "2011-04-30 00:00:00",
+        "last_oos_month": "2020-12-31 00:00:00",
+        "all_converged": true
+      },
+      "ml29_age_years_osbap": {
+        "total_r2": 0.5237702218172688,
+        "time_series_r2": 0.40769395476152276,
+        "cross_section_r2": 0.32524062050334873,
+        "relative_pricing_error": 0.42018767805509444,
+        "rows": 189190,
+        "months": 117,
+        "assets": 1940,
+        "supplemental_forecast_r2": -0.0007257348395719454,
+        "case": "ml29_age_years_osbap",
+        "features": 29,
+        "first_oos_month": "2011-04-30 00:00:00",
+        "last_oos_month": "2020-12-31 00:00:00",
+        "all_converged": true
+      }
+    },
+    "differences": {
+      "local_to_ml_features_osbap_target": -0.0032401764781410103,
+      "local_to_ml_features_local_target": -0.008313769162473728,
+      "local_to_osbap_return_ml_features": -0.025480210075484178,
+      "local_to_osbap_return_local_features": -0.030553802759816895,
+      "add_ten_ml_features": 0.003076575365970169,
+      "replace_relative_age_with_years": -0.003719521517550728
+    },
+    "test_observations_identical": true,
+    "limitation": "Neither target is the original ICE target. These swaps cannot explain the exact paper-result gap."
+  },
+  "feature_definition_checks": {
+    "age": {
+      "provider_definition": "Years since issuance divided by original tenor, DNR October 2024 Table A.5",
+      "kpp_definition": "Bond age in years, KPP Appendix A",
+      "mean_monthly_rank_correlation_years": 0.07657999465080917,
+      "mean_monthly_rank_correlation_age_over_tenor": 0.8396230275865225
+    },
+    "industry_momentum": {
+      "provider": "FF17 industry portfolio momentum, DNR Table A.5",
+      "local": "Bond momentum minus same-month mean within SIC2 industry",
+      "kpp": "Industry-adjusted 6-2 bond momentum, Appendix A; public WRDS map differs",
+      "conclusion": "Definitions are not interchangeable. Exact article/author-code feature construction remains unresolved."
+    },
+    "source": "https://www.cesarerobotti.com/wp-content/uploads/2024/10/DNR_Bond_Anomalies.pdf#page=83"
+  },
+  "unit_tests": {
+    "passed": 50
+  }
+}

@@ -1,5 +1,7 @@
 # 新 ML dataset 接入
 
+> 後續核對：已確認 provider age 及 industry momentum 同原文／本地版本有定義差異，唔應將 29 個同名欄當成已完全對齊。亦已修正 metrics 嘅浮點加總精度（顯示至兩位小數嘅結果不變）。見 [實作及固定樣本檢查](implementation_check.md)。
+
 日期：2026-11-05。呢條路線叫 `ml_osbap`，同原來 `paper`／`author_code` strict input 路線分開保存。舊資料及結果保留。
 
 ## 新資料檢查

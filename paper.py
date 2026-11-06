@@ -138,6 +138,9 @@ def paper_metrics(predictions,profile='paper_text'):
     if not np.isfinite(predictions[['return','contemporaneous']].to_numpy(float)).all():
         raise ValueError('Nonfinite metric observations')
     output=predictions.copy()
+    for name in ['return','contemporaneous','forecast']:
+        if name in output:
+            output[name]=output[name].astype('float64')
     output['residual']=output['return']-output.contemporaneous
     output['squared_error']=output.residual**2
     output['squared_return']=output['return']**2

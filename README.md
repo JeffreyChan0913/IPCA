@@ -1,5 +1,14 @@
 # Kelly–Palhares–Pruitt corporate bond IPCA: local TRACE research pipeline
 
+## Implementation and data-source checks
+
+[Independent numeric checks and fixed-sample experiments](docs/implementation_check.md)
+compare the production ALS with an observation-level QR least-squares estimator,
+recalculate all four metrics independently and swap features/returns on identical
+test observations. A float32 metric-accumulation issue was fixed without changing
+predictions. Known provider age and industry-momentum definition differences are
+now explicit. These checks do not establish equivalence to the original ICE data.
+
 ## New ML-feature route
 
 `--revision ml_osbap` reads the existing

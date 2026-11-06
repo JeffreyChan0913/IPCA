@@ -241,7 +241,11 @@ def run_ml(input_path, stage='all'):
             initial_train_months=36,factors=5,alpha=False,
             solver=settings.specification('author_code')['solver'],
             metrics_profile='author_code observation weights and minimum-history rules',
+            known_feature_definition_differences={
+                'bond_age':'Provider 1_age is years since issuance divided by original tenor; KPP Appendix A specifies years',
+                'industry_momentum':'Provider 13_mom6ind is FF17 portfolio momentum, not the article industry-adjusted bond momentum'},
             limitations=['Different ICE-feature/OSBAP-return vintages and source-defined ranks',
+                'Known age and industry-momentum definition differences; same column labels do not establish equivalence',
                 'Provider median-imputed characteristics; original raw complete-case mask is unavailable',
                 'Exact per-feature original-paper formula equivalence not certified',
                 'Raw OSBAP analytics substituted for proprietary ICE analytics',

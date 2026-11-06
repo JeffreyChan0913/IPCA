@@ -72,14 +72,14 @@
     "reranked_values": 0
   },
   "individual_bonds": {
-    "total_r2": 0.4783615161980873,
-    "time_series_r2": 0.40750460981211056,
-    "cross_section_r2": 0.30919256030770215,
-    "relative_pricing_error": 0.4342574583394177,
+    "total_r2": 0.4783614866402489,
+    "time_series_r2": 0.4075046097636042,
+    "cross_section_r2": 0.3091925589700293,
+    "relative_pricing_error": 0.43425745855315034,
     "rows": 609202,
     "months": 184,
     "assets": 7128,
-    "supplemental_forecast_r2": -0.0007275622764570944
+    "supplemental_forecast_r2": -0.000727618981137601
   },
   "managed_portfolios": {
     "total_r2": 0.9907334406808688,
@@ -116,14 +116,14 @@
         "supplemental_forecast_r2": -0.001593328675628669
       },
       "IPCA": {
-        "total_r2": 0.3608999930717338,
-        "time_series_r2": 0.38871952381840413,
-        "cross_section_r2": 0.2815136593315896,
-        "relative_pricing_error": 0.307384474113774,
+        "total_r2": 0.36090007048337747,
+        "time_series_r2": 0.38871952397165105,
+        "cross_section_r2": 0.2815136605618656,
+        "relative_pricing_error": 0.3073844728312373,
         "rows": 277255,
         "months": 172,
         "assets": 2836,
-        "supplemental_forecast_r2": 0.003798292169668427
+        "supplemental_forecast_r2": 0.0037984128356218783
       }
     },
     "factor_provenance": {
@@ -136,7 +136,8 @@
     "missing": [
       "Original-vintage BBW four-factor series",
       "Managed/size-maturity/industry benchmark comparisons"
-    ]
+    ],
+    "metric_precision": "float64 accumulation; unchanged predictions and samples"
   },
   "validation": {
     "tests_passed": 46,
@@ -150,5 +151,11 @@
     "Original BBW factor input",
     "Managed/size-maturity/industry benchmark tables",
     "K sweep, bootstrap, trading implementation/cost tables"
-  ]
+  ],
+  "metric_precision": "Metrics recomputed from unchanged saved predictions using float64 accumulation",
+  "known_feature_definition_differences": {
+    "bond_age": "Provider age is divided by original tenor; KPP Appendix A specifies years",
+    "industry_momentum": "Provider FF17 industry portfolio momentum differs from article industry-adjusted bond momentum"
+  },
+  "implementation_check": "See implementation_check.md; independent reference validation and fixed-sample experiments completed"
 }

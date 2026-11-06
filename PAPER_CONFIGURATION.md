@@ -65,8 +65,11 @@ author's `MaxIterations=2000` loop permitting up to 2001 updates. Singular syste
 fail explicitly; the strict runner does not drop instruments or add a ridge.
 
 Tests compare a complete ALS update to an observation-level least-squares design.
-No MATLAB or Octave executable was available, so binary-to-binary validation
-against a MATLAB run has not been performed.
+The initial PATH check did not find MATLAB. A later inspection found MATLAB
+R2023a under Applications, but its x86_64 executable returned `Bad CPU type in
+executable` on this Mac. Original-author runtime validation was attempted and
+could not execute. Independent observation-level numerical checks are documented
+in `docs/implementation_check.md`; they do not constitute a MATLAB runtime pass.
 
 ## Input contract
 
