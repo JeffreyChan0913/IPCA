@@ -150,12 +150,30 @@
     "Original ICE raw analytics/target and complete-case mask",
     "Original BBW factor input",
     "Managed/size-maturity/industry benchmark tables",
-    "K sweep, bootstrap, trading implementation/cost tables"
+    "Bootstrap, trading implementation/cost tables"
   ],
   "metric_precision": "Metrics recomputed from unchanged saved predictions using float64 accumulation",
   "known_feature_definition_differences": {
     "bond_age": "Provider age is divided by original tenor; KPP Appendix A specifies years",
     "industry_momentum": "Provider FF17 industry portfolio momentum differs from article industry-adjusted bond momentum"
   },
-  "implementation_check": "See implementation_check.md; independent reference validation and fixed-sample experiments completed"
+  "implementation_check": "See implementation_check.md; independent reference validation and fixed-sample experiments completed",
+  "factor_count_extension": {
+    "date": "2026-11-12",
+    "status": "completed",
+    "factor_counts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "summary": "factor_sweep_summary.json",
+    "note": "Separate fixed-sample sensitivity; original K=5 model fits preserved."
+  }
 }

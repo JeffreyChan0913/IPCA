@@ -5,7 +5,9 @@
     "field": "1_age",
     "paper": "Years since the bond was issued.",
     "ours": "Years since issuance divided by the bond’s original life.",
-    "strict": "Different: a 5-year-old 10-year bond becomes 0.5, rather than 5."
+    "strict": "Different: a 5-year-old 10-year bond becomes 0.5, rather than 5.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "documented_difference"
   },
   {
     "number": 2,
@@ -13,7 +15,9 @@
     "field": "2_coupon",
     "paper": "The contractual annual coupon rate.",
     "ours": "The provider’s coupon score.",
-    "strict": "Same type of input. We have its rank, so cannot compare the original coupon values."
+    "strict": "Same type of input. We have its rank, so cannot compare the original coupon values.",
+    "paper_source_type": "contract_or_vendor_field",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 3,
@@ -21,7 +25,9 @@
     "field": "3_faceval",
     "paper": "The amount outstanding for the bond issue.",
     "ours": "The provider’s issue-size score.",
-    "strict": "Same type of input. Original amounts and historical updates are unavailable for comparison."
+    "strict": "Same type of input. Original amounts and historical updates are unavailable for comparison.",
+    "paper_source_type": "contract_or_vendor_field",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 4,
@@ -29,7 +35,9 @@
     "field": "4_book_prc",
     "paper": "Book equity plus preferred stock, divided by equity market value.",
     "ours": "The provider’s book-to-price score.",
-    "strict": "The concept matches. Original accounting inputs and release dates have not been matched."
+    "strict": "The concept matches. Original accounting inputs and release dates have not been matched.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 5,
@@ -37,7 +45,9 @@
     "field": "5_debt_ebitda",
     "paper": "Total debt divided by EBITDA.",
     "ours": "Quarterly debt divided by sales minus cost of goods sold and selling, general and administrative expenses.",
-    "strict": "Exact accounting inputs and release dates have not been matched."
+    "strict": "Exact accounting inputs and release dates have not been matched.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 6,
@@ -45,7 +55,9 @@
     "field": "6_duration",
     "paper": "Price sensitivity to a change in the credit spread.",
     "ours": "The provider’s ICE-derived spread-duration score.",
-    "strict": "The predictor has the same concept. Our separate return-scaling input is modified duration."
+    "strict": "The predictor has the same concept. Our separate return-scaling input is modified duration.",
+    "paper_source_type": "contract_or_vendor_field",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 7,
@@ -53,7 +65,9 @@
     "field": "ret_6_1",
     "paper": "Issuer stock return over months 6 to 2 before formation.",
     "ours": "Provider six-month momentum excluding the latest month.",
-    "strict": "The intended period is similar. Exact compounding and source returns have not been checked."
+    "strict": "The intended period is similar. Exact compounding and source returns have not been checked.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 8,
@@ -61,7 +75,9 @@
     "field": "8_ni_me",
     "paper": "Net income divided by equity market value.",
     "ours": "The provider’s earnings-to-price score.",
-    "strict": "Original earnings, equity values and publication dates have not been matched."
+    "strict": "Original earnings, equity values and publication dates have not been matched.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 9,
@@ -69,7 +85,9 @@
     "field": "9_me",
     "paper": "Market value of the issuer’s equity.",
     "ours": "The provider’s equity-size score.",
-    "strict": "The concept matches. We cannot compare its original values and eligible stock universe."
+    "strict": "The concept matches. We cannot compare its original values and eligible stock universe.",
+    "paper_source_type": "contract_or_vendor_field",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 10,
@@ -77,7 +95,9 @@
     "field": "10_eqtyvol",
     "paper": "Volatility of issuer stock returns.",
     "ours": "Provider uses a 180-day window. The authors’ alternate public-data code maps a 21-day input.",
-    "strict": "The article’s definition does not resolve this window difference. Exact alignment is not established."
+    "strict": "The article’s definition does not resolve this window difference. Exact alignment is not established.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 11,
@@ -85,7 +105,9 @@
     "field": "11_totaldebt",
     "paper": "Issuer long-term debt plus short-term debt.",
     "ours": "The provider’s total-debt score.",
-    "strict": "The concept matches. Accounting vintages and release dates have not been matched."
+    "strict": "The concept matches. Accounting vintages and release dates have not been matched.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 12,
@@ -93,7 +115,9 @@
     "field": "12_mom6",
     "paper": "Bond return over months 6 to 2 before formation.",
     "ours": "Provider sums six-month returns excluding the latest month.",
-    "strict": "Exact return type and aggregation have not been matched."
+    "strict": "Exact return type and aggregation have not been matched.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 13,
@@ -101,7 +125,9 @@
     "field": "13_mom6ind",
     "paper": "Bond momentum after adjusting for its industry.",
     "ours": "Momentum of the Fama–French 17-industry portfolio.",
-    "strict": "Different: industry portfolio momentum is not the bond’s industry-adjusted momentum."
+    "strict": "Different: industry portfolio momentum is not the bond’s industry-adjusted momentum.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "documented_difference"
   },
   {
     "number": 14,
@@ -109,7 +135,9 @@
     "field": "14_mom6xrtg",
     "paper": "Bond momentum multiplied by numerical credit rating.",
     "ours": "The provider’s momentum-by-rating score.",
-    "strict": "The interaction matches in name. Its underlying momentum and rating histories have not been matched."
+    "strict": "The interaction matches in name. Its underlying momentum and rating histories have not been matched.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 15,
@@ -117,7 +145,9 @@
     "field": "15_book_lev",
     "paper": "(Book equity + debt + minority interest − cash − inventory) / (book equity − preferred stock).",
     "ours": "The provider’s quarterly accounting leverage score.",
-    "strict": "Original accounting components and release dates have not been matched."
+    "strict": "Original accounting components and release dates have not been matched.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 16,
@@ -125,7 +155,9 @@
     "field": "16_mkt_lev",
     "paper": "(Equity market value + debt + minority interest + preferred stock − cash − inventory) / equity market value.",
     "ours": "The provider’s market leverage score.",
-    "strict": "Original debt, minority interest, preferred stock, cash and inventory have not been matched."
+    "strict": "Original debt, minority interest, preferred stock, cash and inventory have not been matched.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 17,
@@ -133,7 +165,9 @@
     "field": "17_turnvol",
     "paper": "Variation over time in quarterly sales divided by assets.",
     "ours": "The provider’s turnover-volatility score.",
-    "strict": "The concept matches. The precise history and minimum-observation rule have not been matched."
+    "strict": "The concept matches. The precise history and minimum-observation rule have not been matched.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 18,
@@ -141,7 +175,9 @@
     "field": "18_spread",
     "paper": "Option-adjusted spread (OAS): yield compensation after adjusting for embedded options.",
     "ours": "Provider ICE-derived spread score. Return scaling separately uses OSBAP credit spread.",
-    "strict": "Ranked predictor and raw scaling input are different objects. Original OAS values are unavailable."
+    "strict": "Ranked predictor and raw scaling input are different objects. Original OAS values are unavailable.",
+    "paper_source_type": "contract_or_vendor_field",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 19,
@@ -149,7 +185,9 @@
     "field": "19_oper_lvg",
     "paper": "Sales minus EBITDA, divided by EBITDA.",
     "ours": "The provider’s operating-leverage score.",
-    "strict": "The concept matches. Exact accounting fields and availability dates have not been matched."
+    "strict": "The concept matches. Exact accounting fields and availability dates have not been matched.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 20,
@@ -157,7 +195,9 @@
     "field": "20_gp_at",
     "paper": "Nonfinancial: gross profit / assets. Financial: (sales − expenses + depreciation) / (equity − preferred stock).",
     "ours": "Provider quarterly revenue minus cost of goods sold, divided by assets.",
-    "strict": "The provider description does not establish whether it applies the paper’s financial-firm formula."
+    "strict": "The provider description does not establish whether it applies the paper’s financial-firm formula.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 21,
@@ -165,7 +205,9 @@
     "field": "21_chg_gp_at",
     "paper": "Five-year change in profitability.",
     "ours": "The provider’s five-year profitability-change score.",
-    "strict": "The intended horizon matches. Underlying profitability and publication timing remain unmatched."
+    "strict": "The intended horizon matches. Underlying profitability and publication timing remain unmatched.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 22,
@@ -173,7 +215,9 @@
     "field": "22_rating",
     "paper": "A numerical credit rating from 1 (AAA) to 22 (default).",
     "ours": "Provider rating score and a raw numerical field spanning 1–22.",
-    "strict": "The scale matches. The exact historical vendor ratings have not been compared."
+    "strict": "The scale matches. The exact historical vendor ratings have not been compared.",
+    "paper_source_type": "contract_or_vendor_field",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 23,
@@ -181,7 +225,9 @@
     "field": "23_D2D",
     "paper": "A structural measure of how far the firm is from default. The article cites Shumway (2001).",
     "ours": "Provider cites Bharath and Shumway (2008).",
-    "strict": "The citation differs. Without the raw calculation, we cannot establish whether the formulas match."
+    "strict": "The citation differs. Without the raw calculation, we cannot establish whether the formulas match.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 24,
@@ -189,7 +235,9 @@
     "field": "24_skew",
     "paper": "Asymmetry of the past 60 monthly bond returns.",
     "ours": "Provider uses up to 60 months, starting with at least 12 observations.",
-    "strict": "Early histories can be shorter. The original return history and missing-data rule have not been matched."
+    "strict": "Early histories can be shorter. The original return history and missing-data rule have not been matched.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 25,
@@ -197,7 +245,9 @@
     "field": "25_mom6mspread",
     "paper": "Log spread six months ago minus current log spread.",
     "ours": "The provider’s six-month spread-momentum score.",
-    "strict": "The concept matches. Original spread values and endpoints have not been compared."
+    "strict": "The concept matches. Original spread values and endpoints have not been compared.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 26,
@@ -205,7 +255,9 @@
     "field": "26_spr_to_d2d",
     "paper": "Spread divided by estimated default probability from distance to default.",
     "ours": "The provider’s spread-to-default-risk score.",
-    "strict": "The concept matches. Its original spread and default-probability calculations have not been compared."
+    "strict": "The concept matches. Its original spread and default-probability calculations have not been compared.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "raw_construction_not_fully_checked"
   },
   {
     "number": 27,
@@ -213,7 +265,9 @@
     "field": "27_volatility",
     "paper": "Standard deviation of the past 24 monthly bond returns.",
     "ours": "Provider uses up to 36 months, starting with at least 12 observations.",
-    "strict": "Different: 36 months instead of 24, with a shorter initial-history rule."
+    "strict": "Different: 36 months instead of 24, with a shorter initial-history rule.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "documented_difference"
   },
   {
     "number": 28,
@@ -221,7 +275,9 @@
     "field": "28_VaR",
     "paper": "Second-lowest credit excess return in 36 months, requiring at least 24 observations.",
     "ours": "Provider historical 95% VaR of total returns, starting with at least 12 observations.",
-    "strict": "Different return type, tail calculation and minimum history."
+    "strict": "Different return type, tail calculation and minimum history.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "documented_difference"
   },
   {
     "number": 29,
@@ -229,6 +285,8 @@
     "field": "29_vixbeta",
     "paper": "Sensitivity to current and lagged VIX levels over 60 months, with equity and bond-factor controls.",
     "ours": "Provider documents changes in VIX and its lag, starting with at least 12 observations.",
-    "strict": "Different: changes rather than levels, and shorter initial histories."
+    "strict": "Different: changes rather than levels, and shorter initial histories.",
+    "paper_source_type": "derived_from_inputs",
+    "comparison_status": "documented_difference"
   }
 ]

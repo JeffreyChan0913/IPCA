@@ -14,6 +14,10 @@ Audit date: 5 November 2026. The checks follow `1596d92`; raw inputs, prior fits
 
 The unchanged empirical model code passed a fresh **50-test** unittest run. The initial English report version was checked in desktop and mobile browser views, including keyboard navigation and notes; all 23 pages in that initial presentation version fit without content overflow. That initial 23-page PDF was rendered and inspected. Definitions were expanded by comparing the provider paper with KPP Appendix A. No new empirical model estimation was performed.
 
+## Factor-count extension: 12 November 2026
+
+The separate [factor-count sensitivity](factor_count_experiment.md) completed K=1 through K=10 on identical test keys. A batched implementation of the same author ALS updates passed independent K=1/5/10 update comparisons. Its full-sample K=5 fitted returns agree with the retained baseline to 4.14 × 10⁻¹⁵. All ten runs converged. The extended suite passed 52 tests. No original model outputs were overwritten.
+
 ## Numerical validation
 
 | Check | Independent method | Result |

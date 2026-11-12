@@ -30,12 +30,11 @@
 \footnotesize
 
 \begin{itemize}
-\item Research overview and current result
-\item The paper's data and our data
-\item Feature construction and differences
-\item Instrumented Principal Component Analysis
-\item Training and test design
-\item Performance measures and model comparisons
+\item Data selection, filling and return scaling
+\item Feature differences at a glance
+\item Instrumented Principal Component Analysis and coefficients
+\item Expanding training and monthly testing
+\item Paper comparison and the 1--10 factor experiment
 \end{itemize}
 
 \end{frame}
@@ -58,46 +57,92 @@ Our data combine TRACE-based returns with provider-supplied features, some deriv
 \source{Paper §II and Table IV; project main-run audit}
 \end{frame}
 
-\begin{frame}{The paper's data}
+\begin{frame}{How the paper selects bonds and builds the data}
 \footnotesize
 
 {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}p{0.22\textwidth}Y@{}}
+\begin{tabularx}{\textwidth}{@{}YY@{}}
 \toprule
-Input & Source and role \\
+Step & What the researchers do \\
 \midrule
-Bond universe & All eligible constituent bonds of ICE BofA investment-grade C0A0 and high-yield H0A0 indices. These are index identifiers, not two model factors. \\
-Bond returns and analytics & ICE supplies total returns, Treasury-hedge returns, option-adjusted spreads and spread durations. \\
-Issuer information & Stock-market and financial-statement inputs generate valuation, debt, leverage and profitability characteristics. \\
-Return histories / market series & Bond and stock histories, credit ratings, equity factors and market volatility generate risk and momentum measures. \\
+1. Start with two bond lists & C0A0 is the ICE BofA investment-grade corporate-bond list. H0A0 is its high-yield list. Combine bonds belonging to these lists over the sample period. \\
+2. Filter the bond-month rows & Keep spread between 50 and 2,000 basis points, duration of at least 0.25 years, and months with all 29 characteristics available. \\
+3. Obtain bond measurements & ICE provides total returns, Treasury-hedge returns, option-adjusted spreads and spread durations. Returns measure bond performance; spread and duration measure bond risk. \\
+4. Calculate the remaining features & Use issuer stock prices and accounts for ratios. Use past bond / stock returns for momentum, volatility and other historical measures. \\
 \bottomrule
 \end{tabularx}}
-\textbf{Final article sample:} 14,600 bonds and 555,894 bond-month observations over 264 months. Table IV uses January 1999--December 2020. Section II.A instead states December 1999 as its start.
-
-The 29 features combine directly observed contract terms, vendor-calculated analytics, accounting ratios and calculations from return histories. The paper defines these in Appendix A. They are not all directly downloaded raw columns.
+Final sample: \textbf{14,600 bonds / 555,894 bond-month rows}. Table IV uses January 1999--December 2020. Section II.A instead states a December 1999 start.
 
 
 \source{Paper §II.A--B, Appendix A and Table IV}
 \end{frame}
 
-\begin{frame}{Our data and processing}
+\begin{frame}{The data we download and what we do to them}
 \footnotesize
 
 {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}p{0.22\textwidth}Y@{}}
+\begin{tabularx}{\textwidth}{@{}YY@{}}
 \toprule
-Input & What we use \\
+Input / step & What it contains or what happens \\
 \midrule
-Feature file & Open Source Bond Asset Pricing (OSBAP), October 2024 machine-learning release: 1,102,569 rows, 381 columns, July 2002--November 2022. Select the 29 relevant scores, excluding supplied model forecasts. \\
-Return / scaling file & Published OSBAP monthly TRACE panel. Corporate total return minus its matched Treasury return forms our credit excess return. \\
-Source-side processing & The provider fills missing characteristics with each month's median, then ranks them. We retain its scores and divide by two. \\
-Our alignment / screens & Match bond identifier and next calendar month exactly. Check formation availability, return endpoints, raw duration and spread. Keep targets through December 2020. \\
+1. Download the feature dataset & Open Source Bond Asset Pricing (OSBAP), October 2024 release: 1,102,569 rows. Select 29 characteristic scores. Some underlying features use ICE data. \\
+2. Download monthly bond returns & The OSBAP TRACE panel provides corporate-bond total returns, matched Treasury returns, modified duration and credit spread. \\
+3. Account for provider filling & The provider already fills missing features with that month's middle value and turns features into ranks. We do not have all original raw values. \\
+4. Join and filter & Match the bond identifier and next calendar month. Check dates, duration and spread. Keep returns through December 2020. \\
 \bottomrule
 \end{tabularx}}
-\textbf{Separate local branch:} Wharton Research Data Services (WRDS) TRACE exports plus stock, accounting and market records support cleaning and diagnostic comparisons. This branch does not generate the headline OSBAP result.
+The main result uses these published files. A separate local cleaning branch uses Wharton Research Data Services (WRDS) TRACE exports for diagnostic comparisons.
 
 
 \source{Actual downloaded files; ml\_osbap source and sample audit}
+\end{frame}
+
+\begin{frame}{How a feature becomes a score}
+\footnotesize
+
+\begin{itemize}
+\item For each month and each feature, the provider first fills missing entries with that month's median, meaning the middle value.
+\item It orders bonds from low to high and releases a score between -1 and +1. We divide that score by two.
+\end{itemize}
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYYYY@{}}
+\toprule
+Illustrative bond & A & B & C & D & E \\
+\midrule
+Raw spread (basis points) & 80 & 100 & 150 & 300 & 900 \\
+Provider score & -1 & -0.5 & 0 & 0.5 & 1 \\
+Our score after dividing by 2 & -0.5 & -0.25 & 0 & 0.25 & 0.5 \\
+\bottomrule
+\end{tabularx}}
+This keeps relative order, but a score of 0.5 no longer means a spread of 900 basis points. \textbf{Feature-score scaling and return-risk scaling are two separate operations.}
+
+
+\source{Provider paper §2.1; illustrative ranking example}
+\end{frame}
+
+\begin{frame}{Why and how we scale returns}
+\footnotesize
+A few highly risky bonds can dominate squared errors. Dividing by a risk estimate reduces their influence on the model.
+
+
+\[r_{i,t+1}=\frac{R^{\mathrm{bond}}_{i,t+1}-R^{\mathrm{Treasury}}_{i,t+1}}{\max(4.25\,D_{i,t}s_{i,t},\,0.25)}\]
+Use the previous month's raw modified duration in years and credit spread as a decimal. The 4.25 follows the public author-code normalization. The 0.25 floor limits the adjustment for low-risk bonds.
+
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYYY@{}}
+\toprule
+Same credit return & Duration & Spread & Divisor & Model input \\
+\midrule
+1\% & 4 years & 1\% = 0.01 & 0.25 floor & 4.00\% \\
+1\% & 8 years & 5\% = 0.05 & 1.70 & 0.59\% \\
+\bottomrule
+\end{tabularx}}
+These are adjusted model inputs. The investor's unscaled credit return remains 1\% in both examples.
+
+
+\source{Paper Eq. (10); public author normalization; current project formula}
 \end{frame}
 
 \begin{frame}{Paper data versus our data}
@@ -111,7 +156,7 @@ Configuration & Paper & Our main run \\
 Returns & ICE total return minus proprietary Treasury hedge & TRACE-derived OSBAP total return minus matched Treasury return \\
 Features & 29 characteristics built from vendor, issuer and historical inputs & 29 selected provider scores, including ICE-derived characteristics \\
 Missing values & Keep months with all 29 characteristics available & Provider filled missing values before releasing ranked scores \\
-Return scaling & Spread duration $\times$ option-adjusted spread, with a floor & Modified duration $\times$ credit spread, with public-code normalization \\
+Divide the return by risk & Spread duration $\times$ option-adjusted spread, with a 0.25 floor & Modified duration $\times$ credit spread, multiplied by 4.25, with a 0.25 floor \\
 Spread screen & 50--2,000 basis points & 20--2,000 basis points, following public author code \\
 Final estimation sample & 555,894 rows, Jan 1999--Dec 2020 convention & 690,341 rows, Sep 2002--Dec 2020 \\
 \bottomrule
@@ -122,180 +167,42 @@ A \textbf{basis point} is 0.01 percentage points. Modified duration concerns yie
 \source{Paper §II and Eq. (10); public author preprocessing; saved sample audit}
 \end{frame}
 
-\begin{frame}{Feature comparison: 1--3}
+\begin{frame}{All 29 features at a glance}
 \footnotesize
 
-{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YYYY@{}}
-\toprule
-Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
-\midrule
-\textbf{1. Bond age} & Years since the bond was issued. & Years since issuance divided by the bond's original life. & Different: a 5-year-old 10-year bond becomes 0.5, rather than 5. \\
-\textbf{2. Coupon} & The contractual annual coupon rate. & The provider's coupon score. & Same type of input. We have its rank, so cannot compare the original coupon values. \\
-\textbf{3. Face value} & The amount outstanding for the bond issue. & The provider's issue-size score. & Same type of input. Original amounts and historical updates are unavailable for comparison. \\
-\bottomrule
-\end{tabularx}}
+\begin{center}\begin{tikzpicture}[x=0.0093cm,y=-0.0093cm]\node[anchor=west,font=\scriptsize\bfseries] at (0,25) {Feature};\node[font=\scriptsize\bfseries] at (544,25) {Paper};\node[font=\scriptsize\bfseries] at (665,25) {Match};\node[anchor=west,font=\scriptsize] at (0,58) {1. Bond age};\filldraw[fill=blue!22,draw=gray] (530,46) rectangle (558,70);\fill[red!25] (610,46) rectangle (720,71);\node[font=\tiny] at (665,58) {Different};\node[anchor=west,font=\scriptsize] at (0,88) {2. Coupon};\filldraw[fill=gray!20,draw=gray] (530,76) rectangle (558,100);\fill[orange!25] (610,76) rectangle (720,101);\node[font=\tiny] at (665,88) {Not proven};\node[anchor=west,font=\scriptsize] at (0,118) {3. Face value};\filldraw[fill=gray!20,draw=gray] (530,106) rectangle (558,130);\fill[orange!25] (610,106) rectangle (720,131);\node[font=\tiny] at (665,118) {Not proven};\node[anchor=west,font=\scriptsize] at (0,148) {4. Book-to-price};\filldraw[fill=blue!22,draw=gray] (530,136) rectangle (558,160);\fill[orange!25] (610,136) rectangle (720,161);\node[font=\tiny] at (665,148) {Not proven};\node[anchor=west,font=\scriptsize] at (0,178) {5. Debt / earnings};\filldraw[fill=blue!22,draw=gray] (530,166) rectangle (558,190);\fill[orange!25] (610,166) rectangle (720,191);\node[font=\tiny] at (665,178) {Not proven};\node[anchor=west,font=\scriptsize] at (0,208) {6. Duration};\filldraw[fill=gray!20,draw=gray] (530,196) rectangle (558,220);\fill[orange!25] (610,196) rectangle (720,221);\node[font=\tiny] at (665,208) {Not proven};\node[anchor=west,font=\scriptsize] at (0,238) {7. Equity momentum};\filldraw[fill=blue!22,draw=gray] (530,226) rectangle (558,250);\fill[orange!25] (610,226) rectangle (720,251);\node[font=\tiny] at (665,238) {Not proven};\node[anchor=west,font=\scriptsize] at (0,268) {8. Earnings-to-price};\filldraw[fill=blue!22,draw=gray] (530,256) rectangle (558,280);\fill[orange!25] (610,256) rectangle (720,281);\node[font=\tiny] at (665,268) {Not proven};\node[anchor=west,font=\scriptsize] at (0,298) {9. Equity market value};\filldraw[fill=gray!20,draw=gray] (530,286) rectangle (558,310);\fill[orange!25] (610,286) rectangle (720,311);\node[font=\tiny] at (665,298) {Not proven};\node[anchor=west,font=\scriptsize] at (0,328) {10. Equity volatility};\filldraw[fill=blue!22,draw=gray] (530,316) rectangle (558,340);\fill[orange!25] (610,316) rectangle (720,341);\node[font=\tiny] at (665,328) {Not proven};\node[anchor=west,font=\scriptsize] at (0,358) {11. Total debt};\filldraw[fill=blue!22,draw=gray] (530,346) rectangle (558,370);\fill[orange!25] (610,346) rectangle (720,371);\node[font=\tiny] at (665,358) {Not proven};\node[anchor=west,font=\scriptsize] at (0,388) {12. Bond momentum};\filldraw[fill=blue!22,draw=gray] (530,376) rectangle (558,400);\fill[orange!25] (610,376) rectangle (720,401);\node[font=\tiny] at (665,388) {Not proven};\node[anchor=west,font=\scriptsize] at (0,418) {13. Industry momentum};\filldraw[fill=blue!22,draw=gray] (530,406) rectangle (558,430);\fill[red!25] (610,406) rectangle (720,431);\node[font=\tiny] at (665,418) {Different};\node[anchor=west,font=\scriptsize] at (0,448) {14. Momentum x rating};\filldraw[fill=blue!22,draw=gray] (530,436) rectangle (558,460);\fill[orange!25] (610,436) rectangle (720,461);\node[font=\tiny] at (665,448) {Not proven};\node[anchor=west,font=\scriptsize] at (0,478) {15. Book leverage};\filldraw[fill=blue!22,draw=gray] (530,466) rectangle (558,490);\fill[orange!25] (610,466) rectangle (720,491);\node[font=\tiny] at (665,478) {Not proven};\node[anchor=west,font=\scriptsize\bfseries] at (750,25) {Feature};\node[font=\scriptsize\bfseries] at (1294,25) {Paper};\node[font=\scriptsize\bfseries] at (1415,25) {Match};\node[anchor=west,font=\scriptsize] at (750,58) {16. Market leverage};\filldraw[fill=blue!22,draw=gray] (1280,46) rectangle (1308,70);\fill[orange!25] (1360,46) rectangle (1470,71);\node[font=\tiny] at (1415,58) {Not proven};\node[anchor=west,font=\scriptsize] at (750,88) {17. Turnover volatility};\filldraw[fill=blue!22,draw=gray] (1280,76) rectangle (1308,100);\fill[orange!25] (1360,76) rectangle (1470,101);\node[font=\tiny] at (1415,88) {Not proven};\node[anchor=west,font=\scriptsize] at (750,118) {18. Credit spread};\filldraw[fill=gray!20,draw=gray] (1280,106) rectangle (1308,130);\fill[orange!25] (1360,106) rectangle (1470,131);\node[font=\tiny] at (1415,118) {Not proven};\node[anchor=west,font=\scriptsize] at (750,148) {19. Operating leverage};\filldraw[fill=blue!22,draw=gray] (1280,136) rectangle (1308,160);\fill[orange!25] (1360,136) rectangle (1470,161);\node[font=\tiny] at (1415,148) {Not proven};\node[anchor=west,font=\scriptsize] at (750,178) {20. Profitability};\filldraw[fill=blue!22,draw=gray] (1280,166) rectangle (1308,190);\fill[orange!25] (1360,166) rectangle (1470,191);\node[font=\tiny] at (1415,178) {Not proven};\node[anchor=west,font=\scriptsize] at (750,208) {21. Profitability change};\filldraw[fill=blue!22,draw=gray] (1280,196) rectangle (1308,220);\fill[orange!25] (1360,196) rectangle (1470,221);\node[font=\tiny] at (1415,208) {Not proven};\node[anchor=west,font=\scriptsize] at (750,238) {22. Credit rating};\filldraw[fill=gray!20,draw=gray] (1280,226) rectangle (1308,250);\fill[orange!25] (1360,226) rectangle (1470,251);\node[font=\tiny] at (1415,238) {Not proven};\node[anchor=west,font=\scriptsize] at (750,268) {23. Distance to default};\filldraw[fill=blue!22,draw=gray] (1280,256) rectangle (1308,280);\fill[orange!25] (1360,256) rectangle (1470,281);\node[font=\tiny] at (1415,268) {Not proven};\node[anchor=west,font=\scriptsize] at (750,298) {24. Bond skewness};\filldraw[fill=blue!22,draw=gray] (1280,286) rectangle (1308,310);\fill[orange!25] (1360,286) rectangle (1470,311);\node[font=\tiny] at (1415,298) {Not proven};\node[anchor=west,font=\scriptsize] at (750,328) {25. Spread momentum};\filldraw[fill=blue!22,draw=gray] (1280,316) rectangle (1308,340);\fill[orange!25] (1360,316) rectangle (1470,341);\node[font=\tiny] at (1415,328) {Not proven};\node[anchor=west,font=\scriptsize] at (750,358) {26. Spread / default risk};\filldraw[fill=blue!22,draw=gray] (1280,346) rectangle (1308,370);\fill[orange!25] (1360,346) rectangle (1470,371);\node[font=\tiny] at (1415,358) {Not proven};\node[anchor=west,font=\scriptsize] at (750,388) {27. Bond volatility};\filldraw[fill=blue!22,draw=gray] (1280,376) rectangle (1308,400);\fill[red!25] (1360,376) rectangle (1470,401);\node[font=\tiny] at (1415,388) {Different};\node[anchor=west,font=\scriptsize] at (750,418) {28. Value at risk};\filldraw[fill=blue!22,draw=gray] (1280,406) rectangle (1308,430);\fill[red!25] (1360,406) rectangle (1470,431);\node[font=\tiny] at (1415,418) {Different};\node[anchor=west,font=\scriptsize] at (750,448) {29. Market-volatility beta};\filldraw[fill=blue!22,draw=gray] (1280,436) rectangle (1308,460);\fill[red!25] (1360,436) rectangle (1470,461);\node[font=\tiny] at (1415,448) {Different};\end{tikzpicture}\end{center}
+\textbf{Paper column:} light blue = calculate from accounts or history. Gray = contract term or vendor field.\\\textbf{Match column:} red = documented difference. Amber = an exact match cannot be established from the released ranked scores. Green would mean verified identical construction and values; there are no green entries yet.\\We import all 29 scores. Blue describes the paper's calculation, rather than a completed rebuild in our code.
 
-\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+
+\source{Paper Appendix A; provider Table A.5; feature-definition audit}
 \end{frame}
 
-\begin{frame}{Feature comparison: 4--6}
+\begin{frame}{Five documented feature differences}
 \footnotesize
 
 {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\begin{tabularx}{\textwidth}{@{}YYY@{}}
 \toprule
-Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
+Feature & Paper & Our downloaded feature \\
 \midrule
-\textbf{4. Book-to-price} & Book equity plus preferred stock, divided by equity market value. & The provider's book-to-price score. & The concept matches. Original accounting inputs and release dates have not been matched. \\
-\textbf{5. Debt / earnings before interest, taxes, depreciation and amortization (EBITDA)} & Total debt divided by EBITDA. & Quarterly debt divided by sales minus cost of goods sold and selling, general and administrative expenses. & Exact accounting inputs and release dates have not been matched. \\
-\textbf{6. Duration} & Price sensitivity to a change in the credit spread. & The provider's ICE-derived spread-duration score. & The predictor has the same concept. Our separate return-scaling input is modified duration. \\
+Bond age & Years since issuance & Years divided by original life \\
+Industry momentum & Bond momentum adjusted for industry & Industry-portfolio momentum \\
+Bond volatility & Past 24 monthly returns & Up to 36 months, starting with 12 \\
+Value at Risk (VaR) & Second-lowest credit return; at least 24 of 36 months & 95\% tail measure of total returns; at least 12 months \\
+Volatility Index (VIX) beta & Current / lagged VIX levels; 60 months & Changes in VIX; shorter initial histories \\
 \bottomrule
 \end{tabularx}}
+The detailed 29-row comparison is in the appendix. Amber entries mean we lack enough original measurements to certify equality, rather than evidence that those features are incorrect.
 
-\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
-\end{frame}
 
-\begin{frame}{Feature comparison: 7--9}
-\footnotesize
-
-{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YYYY@{}}
-\toprule
-Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
-\midrule
-\textbf{7. Equity momentum} & Issuer stock return over months 6 to 2 before formation. & Provider six-month momentum excluding the latest month. & The intended period is similar. Exact compounding and source returns have not been checked. \\
-\textbf{8. Earnings-to-price} & Net income divided by equity market value. & The provider's earnings-to-price score. & Original earnings, equity values and publication dates have not been matched. \\
-\textbf{9. Equity market capitalization} & Market value of the issuer's equity. & The provider's equity-size score. & The concept matches. We cannot compare its original values and eligible stock universe. \\
-\bottomrule
-\end{tabularx}}
-
-\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
-\end{frame}
-
-\begin{frame}{Feature comparison: 10--12}
-\footnotesize
-
-{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YYYY@{}}
-\toprule
-Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
-\midrule
-\textbf{10. Equity volatility} & Volatility of issuer stock returns. & Provider uses a 180-day window. The authors' alternate public-data code maps a 21-day input. & The article's definition does not resolve this window difference. Exact alignment is not established. \\
-\textbf{11. Firm total debt} & Issuer long-term debt plus short-term debt. & The provider's total-debt score. & The concept matches. Accounting vintages and release dates have not been matched. \\
-\textbf{12. Bond momentum} & Bond return over months 6 to 2 before formation. & Provider sums six-month returns excluding the latest month. & Exact return type and aggregation have not been matched. \\
-\bottomrule
-\end{tabularx}}
-
-\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
-\end{frame}
-
-\begin{frame}{Feature comparison: 13--15}
-\footnotesize
-
-{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YYYY@{}}
-\toprule
-Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
-\midrule
-\textbf{13. Industry momentum} & Bond momentum after adjusting for its industry. & Momentum of the Fama--French 17-industry portfolio. & Different: industry portfolio momentum is not the bond's industry-adjusted momentum. \\
-\textbf{14. Momentum $\times$ rating} & Bond momentum multiplied by numerical credit rating. & The provider's momentum-by-rating score. & The interaction matches in name. Its underlying momentum and rating histories have not been matched. \\
-\textbf{15. Book leverage} & (Book equity + debt + minority interest - cash - inventory) / (book equity - preferred stock). & The provider's quarterly accounting leverage score. & Original accounting components and release dates have not been matched. \\
-\bottomrule
-\end{tabularx}}
-
-\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
-\end{frame}
-
-\begin{frame}{Feature comparison: 16--18}
-\footnotesize
-
-{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YYYY@{}}
-\toprule
-Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
-\midrule
-\textbf{16. Market leverage} & (Equity market value + debt + minority interest + preferred stock - cash - inventory) / equity market value. & The provider's market leverage score. & Original debt, minority interest, preferred stock, cash and inventory have not been matched. \\
-\textbf{17. Turnover volatility} & Variation over time in quarterly sales divided by assets. & The provider's turnover-volatility score. & The concept matches. The precise history and minimum-observation rule have not been matched. \\
-\textbf{18. Credit spread} & Option-adjusted spread (OAS): yield compensation after adjusting for embedded options. & Provider ICE-derived spread score. Return scaling separately uses OSBAP credit spread. & Ranked predictor and raw scaling input are different objects. Original OAS values are unavailable. \\
-\bottomrule
-\end{tabularx}}
-
-\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
-\end{frame}
-
-\begin{frame}{Feature comparison: 19--21}
-\footnotesize
-
-{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YYYY@{}}
-\toprule
-Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
-\midrule
-\textbf{19. Operating leverage} & Sales minus EBITDA, divided by EBITDA. & The provider's operating-leverage score. & The concept matches. Exact accounting fields and availability dates have not been matched. \\
-\textbf{20. Profitability} & Nonfinancial: gross profit / assets. Financial: (sales - expenses + depreciation) / (equity - preferred stock). & Provider quarterly revenue minus cost of goods sold, divided by assets. & The provider description does not establish whether it applies the paper's financial-firm formula. \\
-\textbf{21. Profitability change} & Five-year change in profitability. & The provider's five-year profitability-change score. & The intended horizon matches. Underlying profitability and publication timing remain unmatched. \\
-\bottomrule
-\end{tabularx}}
-
-\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
-\end{frame}
-
-\begin{frame}{Feature comparison: 22--24}
-\footnotesize
-
-{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YYYY@{}}
-\toprule
-Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
-\midrule
-\textbf{22. Credit rating} & A numerical credit rating from 1 (AAA) to 22 (default). & Provider rating score and a raw numerical field spanning 1--22. & The scale matches. The exact historical vendor ratings have not been compared. \\
-\textbf{23. Distance to default} & A structural measure of how far the firm is from default. The article cites Shumway (2001). & Provider cites Bharath and Shumway (2008). & The citation differs. Without the raw calculation, we cannot establish whether the formulas match. \\
-\textbf{24. Bond skewness} & Asymmetry of the past 60 monthly bond returns. & Provider uses up to 60 months, starting with at least 12 observations. & Early histories can be shorter. The original return history and missing-data rule have not been matched. \\
-\bottomrule
-\end{tabularx}}
-
-\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
-\end{frame}
-
-\begin{frame}{Feature comparison: 25--27}
-\footnotesize
-
-{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YYYY@{}}
-\toprule
-Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
-\midrule
-\textbf{25. Spread momentum} & Log spread six months ago minus current log spread. & The provider's six-month spread-momentum score. & The concept matches. Original spread values and endpoints have not been compared. \\
-\textbf{26. Spread relative to default risk} & Spread divided by estimated default probability from distance to default. & The provider's spread-to-default-risk score. & The concept matches. Its original spread and default-probability calculations have not been compared. \\
-\textbf{27. Bond volatility} & Standard deviation of the past 24 monthly bond returns. & Provider uses up to 36 months, starting with at least 12 observations. & Different: 36 months instead of 24, with a shorter initial-history rule. \\
-\bottomrule
-\end{tabularx}}
-
-\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
-\end{frame}
-
-\begin{frame}{Feature comparison: 28--29}
-\footnotesize
-
-{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YYYY@{}}
-\toprule
-Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
-\midrule
-\textbf{28. Value at Risk (VaR)} & Second-lowest credit excess return in 36 months, requiring at least 24 observations. & Provider historical 95\% VaR of total returns, starting with at least 12 observations. & Different return type, tail calculation and minimum history. \\
-\textbf{29. Volatility Index (VIX) beta} & Sensitivity to current and lagged VIX levels over 60 months, with equity and bond-factor controls. & Provider documents changes in VIX and its lag, starting with at least 12 observations. & Different: changes rather than levels, and shorter initial histories. \\
-\bottomrule
-\end{tabularx}}
-
-\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+\source{Paper Appendix A; provider Table A.5}
 \end{frame}
 
 \begin{frame}{Instrumented Principal Component Analysis}
 \footnotesize
 
 \begin{block}{The idea}
-Represent each bond return using five hidden common return components. Bond characteristics determine how strongly each bond responds to them.
+Represent each bond return with K hidden common return components. The main experiment uses five, so K=5. Bond characteristics determine how strongly each bond responds to them.
 \end{block}
 
 {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
@@ -307,7 +214,7 @@ Each bond has an independently estimated exposure. Basic PCA keeps it fixed over
 Loadings come from the return covariance structure. & The model jointly estimates the shared mapping and latent factor returns. \\
 \bottomrule
 \end{tabularx}}
-``Instrumented'' means that the observed characteristics generate the exposures. The five factors are estimated common return components, rather than five chosen features or the two ICE index returns.
+``Instrumented'' means that the observed characteristics generate the exposures. The five factors are estimated common return components, rather than five chosen features.
 
 
 \source{Paper Eqs. (1)--(4); adapted from the supplied Phase 1 deck}
@@ -383,27 +290,82 @@ With 30 instruments and five factors, Gamma has 150 coefficients. Our implementa
 \source{Paper §I; original MATLAB ALS; saved numerical checks}
 \end{frame}
 
-\begin{frame}{Training and test periods}
+\begin{frame}{Training grows one month at a time}
 \footnotesize
 
 {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YY@{}}
+\begin{tabularx}{\textwidth}{@{}YYY@{}}
 \toprule
-Stage & Our main run \\
+Step & Train Gamma on completed months & Next month used to evaluate fit \\
 \midrule
-Estimation panel & 690,341 bond-months, September 2002--December 2020. \\
-Initial training & First 36 months: September 2002--August 2005. \\
-First test month & September 2005. Estimate Gamma using training data, then use August characteristics for September exposures. \\
-Following tests & Add each completed month to the training history and re-estimate. The training window expands. \\
-All test observations & 609,202 bond-months over 184 months, September 2005--December 2020. \\
+1 & Sep 2002--Aug 2005 (36 months) & Sep 2005 \\
+2 & Sep 2002--Sep 2005 (37 months) & Oct 2005 \\
+3 & Sep 2002--Oct 2005 (38 months) & Nov 2005 \\
+Continue & Keep adding each completed month & Through Dec 2020 \\
 \bottomrule
 \end{tabularx}}
 
-\begin{block}{Meaning of out-of-sample evaluation}
-The test return is excluded when estimating Gamma. However, the test month's factor returns are fitted from that month's realized returns. This evaluates a previously estimated exposure model, rather than predicting unknown factor returns in advance.
+\begin{block}{Expanding window}
+The start date stays fixed and the training history grows. A rolling window would drop old months to keep a fixed training length. Our IPCA uses the expanding approach.
 \end{block}
+For each test month, use the previous month's characteristics and Gamma fitted on past returns. Test-month factors still use realized test returns, so the reported fit is distinct from an advance return forecast.
 
-\source{Saved sample and expanding-estimation audit; Paper Table IV}
+
+\source{Current expanding-window run; Paper Table IV}
+\end{frame}
+
+\begin{frame}{What do the model's coefficients mean?}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYY@{}}
+\toprule
+Quantity & Meaning & Is it an investment allocation? \\
+\midrule
+Gamma coefficient & One characteristic's contribution to exposure to one latent factor. There are 30 $\times$ 5 = 150 entries at five factors. & No. Entries need not sum to one. \\
+Bond beta & A weighted sum of characteristic scores using Gamma. It weights each factor return when fitting that bond's return. & It is a factor exposure, not an amount of money invested. \\
+Managed-portfolio weight & The characteristic score divided by the number of bonds. It mechanically combines bond returns. & It is a separate weighting rule. \\
+\bottomrule
+\end{tabularx}}
+A coefficient's sign depends on the chosen factor direction. A large absolute Gamma entry is not automatically causal importance or a direct expected-return effect.
+
+
+\source{IPCA equations; final training-window coefficient snapshot}
+\end{frame}
+
+\begin{frame}{Distribution of the 150 Gamma coefficients}
+\footnotesize
+
+\begin{center}\begin{tikzpicture}[x=0.9cm,y=0.065cm]\fill[red!60] (0,0) rectangle (0.9,1);\node[above,font=\scriptsize] at (0.45,1) {1};\node[below,font=\scriptsize] at (0,-2) {-0.76};\fill[red!60] (1,0) rectangle (1.9,2);\node[above,font=\scriptsize] at (1.45,2) {2};\fill[red!60] (2,0) rectangle (2.9,1);\node[above,font=\scriptsize] at (2.45,1) {1};\node[below,font=\scriptsize] at (2,-2) {-0.51};\fill[red!60] (3,0) rectangle (3.9,2);\node[above,font=\scriptsize] at (3.45,2) {2};\fill[red!60] (4,0) rectangle (4.9,16);\node[above,font=\scriptsize] at (4.45,16) {16};\node[below,font=\scriptsize] at (4,-2) {-0.25};\fill[red!60] (5,0) rectangle (5.9,50);\node[above,font=\scriptsize] at (5.45,50) {50};\fill[DeepBlue] (6,0) rectangle (6.9,52);\node[above,font=\scriptsize] at (6.45,52) {52};\node[below,font=\scriptsize] at (6,-2) {0.00};\fill[DeepBlue] (7,0) rectangle (7.9,15);\node[above,font=\scriptsize] at (7.45,15) {15};\fill[DeepBlue] (8,0) rectangle (8.9,6);\node[above,font=\scriptsize] at (8.45,6) {6};\node[below,font=\scriptsize] at (8,-2) {0.25};\fill[DeepBlue] (9,0) rectangle (9.9,3);\node[above,font=\scriptsize] at (9.45,3) {3};\fill[DeepBlue] (10,0) rectangle (10.9,1);\node[above,font=\scriptsize] at (10.45,1) {1};\node[below,font=\scriptsize] at (10,-2) {0.51};\fill[DeepBlue] (11,0) rectangle (11.9,1);\node[above,font=\scriptsize] at (11.45,1) {1};\node[below,font=\small] at (6,-10) {Gamma coefficient (negative to positive)};\end{tikzpicture}\end{center}
+Five-factor model estimated using returns through \textbf{November 2020}. Each histogram entry is a characteristic-to-factor coefficient, including the constant.
+
+For example, duration's coefficient for factor 3 is -0.76. Raising its ranked score by 0.1 changes that exposure by -0.076, holding other scores fixed. The full coefficient matrix is in the appendix.
+
+
+\source{New factor-count experiment; K=5 final training window}
+\end{frame}
+
+\begin{frame}{Distribution of bond exposures in December 2020}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Factor & 5\% point & Middle value (median) & 95\% point \\
+\midrule
+1 & 0.148 & 0.376 & 0.640 \\
+2 & -0.797 & -0.551 & -0.259 \\
+3 & -0.609 & -0.134 & 0.458 \\
+4 & -0.245 & 0.234 & 0.701 \\
+5 & 0.109 & 0.500 & 0.825 \\
+\bottomrule
+\end{tabularx}}
+These are the exposures of \textbf{4,540 bonds} in one month. For each factor, 90\% of bond exposures lie between the 5\% and 95\% points.
+
+The coefficients come from training through November 2020; the bond characteristics come from that formation month. Negative exposure means an opposite response to that factor. These values are not portfolio percentages.
+
+
+\source{K=5 final-window Gamma applied to December test observations}
 \end{frame}
 
 \begin{frame}{What are individual bonds and managed portfolios?}
@@ -562,6 +524,44 @@ The 99.07\% managed-portfolio figure concerns reconstructed common return variat
 \source{Main-run fit and supplemental forecast metrics}
 \end{frame}
 
+\begin{frame}{Experiment: one through ten latent factors}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Number of factors & Individual-bond Total R$^2$ & Managed-portfolio Total R$^2$ & Individual-bond forecast R$^2$ \\
+\midrule
+1 & 40.98\% & 92.30\% & -0.169\% \\
+2 & 43.65\% & 95.36\% & -0.228\% \\
+3 & 45.93\% & 97.64\% & -0.173\% \\
+4 & 47.39\% & 98.83\% & -0.178\% \\
+5 & 47.84\% & 99.07\% & -0.073\% \\
+6 & 49.05\% & 99.44\% & 0.051\% \\
+7 & 49.34\% & 99.50\% & 0.086\% \\
+8 & 49.58\% & 99.54\% & 0.108\% \\
+9 & 49.80\% & 99.58\% & 0.133\% \\
+10 & 50.07\% & 99.62\% & 0.145\% \\
+\bottomrule
+\end{tabularx}}
+\textbf{Everything else is fixed:} 29 features plus a constant, 36 initial training months, 609,202 test rows and 184 test months. All ten runs converged.
+
+
+\source{New fixed-sample factor-count experiment; article metric aggregation}
+\end{frame}
+
+\begin{frame}{How much does adding factors improve fit?}
+\footnotesize
+
+\begin{center}\begin{tikzpicture}[x=1.22cm,y=0.23cm]\draw[gray] (0.7,38)--(10.3,38);\draw[gray!25] (0.7,40)--(10.3,40);\node[anchor=east,font=\scriptsize] at (0.65,40) {40\%};\draw[gray!25] (0.7,45)--(10.3,45);\node[anchor=east,font=\scriptsize] at (0.65,45) {45\%};\draw[gray!25] (0.7,50)--(10.3,50);\node[anchor=east,font=\scriptsize] at (0.65,50) {50\%};\draw[gray!25] (0.7,55)--(10.3,55);\node[anchor=east,font=\scriptsize] at (0.65,55) {55\%};\fill[DeepBlue] (1,40.98179) circle (1.6pt);\node[above,font=\tiny] at (1,40.98179) {40.98};\node[below,font=\scriptsize] at (1,38) {1};\fill[DeepBlue] (2,43.64544) circle (1.6pt);\node[above,font=\tiny] at (2,43.64544) {43.65};\node[below,font=\scriptsize] at (2,38) {2};\fill[DeepBlue] (3,45.93273) circle (1.6pt);\node[above,font=\tiny] at (3,45.93273) {45.93};\node[below,font=\scriptsize] at (3,38) {3};\fill[DeepBlue] (4,47.39109) circle (1.6pt);\node[above,font=\tiny] at (4,47.39109) {47.39};\node[below,font=\scriptsize] at (4,38) {4};\fill[DeepBlue] (5,47.83615) circle (1.6pt);\node[above,font=\tiny] at (5,47.83615) {47.84};\node[below,font=\scriptsize] at (5,38) {5};\fill[DeepBlue] (6,49.05240) circle (1.6pt);\node[above,font=\tiny] at (6,49.05240) {49.05};\node[below,font=\scriptsize] at (6,38) {6};\fill[DeepBlue] (7,49.34370) circle (1.6pt);\node[above,font=\tiny] at (7,49.34370) {49.34};\node[below,font=\scriptsize] at (7,38) {7};\fill[DeepBlue] (8,49.58419) circle (1.6pt);\node[above,font=\tiny] at (8,49.58419) {49.58};\node[below,font=\scriptsize] at (8,38) {8};\fill[DeepBlue] (9,49.80118) circle (1.6pt);\node[above,font=\tiny] at (9,49.80118) {49.80};\node[below,font=\scriptsize] at (9,38) {9};\fill[DeepBlue] (10,50.06759) circle (1.6pt);\node[above,font=\tiny] at (10,50.06759) {50.07};\node[below,font=\scriptsize] at (10,38) {10};\draw[DeepBlue,thick] (1,40.98179)--(2,43.64544)--(3,45.93273)--(4,47.39109)--(5,47.83615)--(6,49.05240)--(7,49.34370)--(8,49.58419)--(9,49.80118)--(10,50.06759);\node[below,font=\small] at (5.5,34.5) {Number of latent factors};\end{tikzpicture}\end{center}
+Individual-bond Total R$^2$ rises from \textbf{40.98\%} at one factor to \textbf{47.84\%} at five and \textbf{50.07\%} at ten. The gain from five to ten is 2.23 percentage points.
+
+Forecast R$^2$ stays near zero: -0.073\% at five factors and +0.145\% at ten. Choosing K needs an untouched validation period. The paper comparison remains at five factors.
+
+
+\source{New factor-count sensitivity; identical test rows and dates}
+\end{frame}
+
 \begin{frame}{Other models used for comparison}
 \footnotesize
 
@@ -680,6 +680,211 @@ Demonstration inputs & The author package deliberately zeroes its example empiri
 \end{tabularx}}
 
 \source{Original author source package; Paper §II / Eq. (10); provider methods}
+\end{frame}
+
+\begin{frame}{Appendix: feature comparison: 1--3}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
+\midrule
+\textbf{1. Bond age} & Years since the bond was issued. & Years since issuance divided by the bond's original life. & Different: a 5-year-old 10-year bond becomes 0.5, rather than 5. \\
+\textbf{2. Coupon} & The contractual annual coupon rate. & The provider's coupon score. & Same type of input. We have its rank, so cannot compare the original coupon values. \\
+\textbf{3. Face value} & The amount outstanding for the bond issue. & The provider's issue-size score. & Same type of input. Original amounts and historical updates are unavailable for comparison. \\
+\bottomrule
+\end{tabularx}}
+
+\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+\end{frame}
+
+\begin{frame}{Appendix: feature comparison: 4--6}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
+\midrule
+\textbf{4. Book-to-price} & Book equity plus preferred stock, divided by equity market value. & The provider's book-to-price score. & The concept matches. Original accounting inputs and release dates have not been matched. \\
+\textbf{5. Debt / earnings before interest, taxes, depreciation and amortization (EBITDA)} & Total debt divided by EBITDA. & Quarterly debt divided by sales minus cost of goods sold and selling, general and administrative expenses. & Exact accounting inputs and release dates have not been matched. \\
+\textbf{6. Duration} & Price sensitivity to a change in the credit spread. & The provider's ICE-derived spread-duration score. & The predictor has the same concept. Our separate return-scaling input is modified duration. \\
+\bottomrule
+\end{tabularx}}
+
+\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+\end{frame}
+
+\begin{frame}{Appendix: feature comparison: 7--9}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
+\midrule
+\textbf{7. Equity momentum} & Issuer stock return over months 6 to 2 before formation. & Provider six-month momentum excluding the latest month. & The intended period is similar. Exact compounding and source returns have not been checked. \\
+\textbf{8. Earnings-to-price} & Net income divided by equity market value. & The provider's earnings-to-price score. & Original earnings, equity values and publication dates have not been matched. \\
+\textbf{9. Equity market capitalization} & Market value of the issuer's equity. & The provider's equity-size score. & The concept matches. We cannot compare its original values and eligible stock universe. \\
+\bottomrule
+\end{tabularx}}
+
+\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+\end{frame}
+
+\begin{frame}{Appendix: feature comparison: 10--12}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
+\midrule
+\textbf{10. Equity volatility} & Volatility of issuer stock returns. & Provider uses a 180-day window. The authors' alternate public-data code maps a 21-day input. & The article's definition does not resolve this window difference. Exact alignment is not established. \\
+\textbf{11. Firm total debt} & Issuer long-term debt plus short-term debt. & The provider's total-debt score. & The concept matches. Accounting vintages and release dates have not been matched. \\
+\textbf{12. Bond momentum} & Bond return over months 6 to 2 before formation. & Provider sums six-month returns excluding the latest month. & Exact return type and aggregation have not been matched. \\
+\bottomrule
+\end{tabularx}}
+
+\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+\end{frame}
+
+\begin{frame}{Appendix: feature comparison: 13--15}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
+\midrule
+\textbf{13. Industry momentum} & Bond momentum after adjusting for its industry. & Momentum of the Fama--French 17-industry portfolio. & Different: industry portfolio momentum is not the bond's industry-adjusted momentum. \\
+\textbf{14. Momentum $\times$ rating} & Bond momentum multiplied by numerical credit rating. & The provider's momentum-by-rating score. & The interaction matches in name. Its underlying momentum and rating histories have not been matched. \\
+\textbf{15. Book leverage} & (Book equity + debt + minority interest - cash - inventory) / (book equity - preferred stock). & The provider's quarterly accounting leverage score. & Original accounting components and release dates have not been matched. \\
+\bottomrule
+\end{tabularx}}
+
+\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+\end{frame}
+
+\begin{frame}{Appendix: feature comparison: 16--18}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
+\midrule
+\textbf{16. Market leverage} & (Equity market value + debt + minority interest + preferred stock - cash - inventory) / equity market value. & The provider's market leverage score. & Original debt, minority interest, preferred stock, cash and inventory have not been matched. \\
+\textbf{17. Turnover volatility} & Variation over time in quarterly sales divided by assets. & The provider's turnover-volatility score. & The concept matches. The precise history and minimum-observation rule have not been matched. \\
+\textbf{18. Credit spread} & Option-adjusted spread (OAS): yield compensation after adjusting for embedded options. & Provider ICE-derived spread score. Return scaling separately uses OSBAP credit spread. & Ranked predictor and raw scaling input are different objects. Original OAS values are unavailable. \\
+\bottomrule
+\end{tabularx}}
+
+\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+\end{frame}
+
+\begin{frame}{Appendix: feature comparison: 19--21}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
+\midrule
+\textbf{19. Operating leverage} & Sales minus EBITDA, divided by EBITDA. & The provider's operating-leverage score. & The concept matches. Exact accounting fields and availability dates have not been matched. \\
+\textbf{20. Profitability} & Nonfinancial: gross profit / assets. Financial: (sales - expenses + depreciation) / (equity - preferred stock). & Provider quarterly revenue minus cost of goods sold, divided by assets. & The provider description does not establish whether it applies the paper's financial-firm formula. \\
+\textbf{21. Profitability change} & Five-year change in profitability. & The provider's five-year profitability-change score. & The intended horizon matches. Underlying profitability and publication timing remain unmatched. \\
+\bottomrule
+\end{tabularx}}
+
+\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+\end{frame}
+
+\begin{frame}{Appendix: feature comparison: 22--24}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
+\midrule
+\textbf{22. Credit rating} & A numerical credit rating from 1 (AAA) to 22 (default). & Provider rating score and a raw numerical field spanning 1--22. & The scale matches. The exact historical vendor ratings have not been compared. \\
+\textbf{23. Distance to default} & A structural measure of how far the firm is from default. The article cites Shumway (2001). & Provider cites Bharath and Shumway (2008). & The citation differs. Without the raw calculation, we cannot establish whether the formulas match. \\
+\textbf{24. Bond skewness} & Asymmetry of the past 60 monthly bond returns. & Provider uses up to 60 months, starting with at least 12 observations. & Early histories can be shorter. The original return history and missing-data rule have not been matched. \\
+\bottomrule
+\end{tabularx}}
+
+\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+\end{frame}
+
+\begin{frame}{Appendix: feature comparison: 25--27}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
+\midrule
+\textbf{25. Spread momentum} & Log spread six months ago minus current log spread. & The provider's six-month spread-momentum score. & The concept matches. Original spread values and endpoints have not been compared. \\
+\textbf{26. Spread relative to default risk} & Spread divided by estimated default probability from distance to default. & The provider's spread-to-default-risk score. & The concept matches. Its original spread and default-probability calculations have not been compared. \\
+\textbf{27. Bond volatility} & Standard deviation of the past 24 monthly bond returns. & Provider uses up to 36 months, starting with at least 12 observations. & Different: 36 months instead of 24, with a shorter initial-history rule. \\
+\bottomrule
+\end{tabularx}}
+
+\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+\end{frame}
+
+\begin{frame}{Appendix: feature comparison: 28--29}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
+\midrule
+\textbf{28. Value at Risk (VaR)} & Second-lowest credit excess return in 36 months, requiring at least 24 observations. & Provider historical 95\% VaR of total returns, starting with at least 12 observations. & Different return type, tail calculation and minimum history. \\
+\textbf{29. Volatility Index (VIX) beta} & Sensitivity to current and lagged VIX levels over 60 months, with equity and bond-factor controls. & Provider documents changes in VIX and its lag, starting with at least 12 observations. & Different: changes rather than levels, and shorter initial histories. \\
+\bottomrule
+\end{tabularx}}
+
+\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+\end{frame}
+
+\begin{frame}{Appendix: all 150 Gamma coefficients}
+\footnotesize
+
+\begin{center}\begin{tikzpicture}[x=0.0093cm,y=-0.0093cm]\node[font=\scriptsize] at (513,12) {Factor number};\node[font=\tiny] at (363,33) {1};\node[font=\tiny] at (438,33) {2};\node[font=\tiny] at (513,33) {3};\node[font=\tiny] at (588,33) {4};\node[font=\tiny] at (663,33) {5};\node[anchor=west,font=\scriptsize] at (0,58) {Bond age};\fill[blue!10] (330,48) rectangle (400,78);\node[font=\tiny] at (365,63) {0.12};\fill[red!1] (405,48) rectangle (475,78);\node[font=\tiny] at (440,63) {-0.02};\fill[blue!5] (480,48) rectangle (550,78);\node[font=\tiny] at (515,63) {0.06};\fill[red!13] (555,48) rectangle (625,78);\node[font=\tiny] at (590,63) {-0.15};\fill[blue!9] (630,48) rectangle (700,78);\node[font=\tiny] at (665,63) {0.11};\node[anchor=west,font=\scriptsize] at (0,92) {Coupon};\fill[red!16] (330,82) rectangle (400,112);\node[font=\tiny] at (365,97) {-0.18};\fill[blue!7] (405,82) rectangle (475,112);\node[font=\tiny] at (440,97) {0.09};\fill[blue!6] (480,82) rectangle (550,112);\node[font=\tiny] at (515,97) {0.07};\fill[red!1] (555,82) rectangle (625,112);\node[font=\tiny] at (590,97) {-0.01};\fill[red!11] (630,82) rectangle (700,112);\node[font=\tiny] at (665,97) {-0.13};\node[anchor=west,font=\scriptsize] at (0,126) {Face value};\fill[blue!4] (330,116) rectangle (400,146);\node[font=\tiny] at (365,131) {0.05};\fill[blue!8] (405,116) rectangle (475,146);\node[font=\tiny] at (440,131) {0.09};\fill[red!13] (480,116) rectangle (550,146);\node[font=\tiny] at (515,131) {-0.15};\fill[blue!26] (555,116) rectangle (625,146);\node[font=\tiny] at (590,131) {0.30};\fill[blue!11] (630,116) rectangle (700,146);\node[font=\tiny] at (665,131) {0.12};\node[anchor=west,font=\scriptsize] at (0,160) {Book-to-price};\fill[blue!8] (330,150) rectangle (400,180);\node[font=\tiny] at (365,165) {0.09};\fill[blue!4] (405,150) rectangle (475,180);\node[font=\tiny] at (440,165) {0.05};\fill[red!6] (480,150) rectangle (550,180);\node[font=\tiny] at (515,165) {-0.07};\fill[red!6] (555,150) rectangle (625,180);\node[font=\tiny] at (590,165) {-0.08};\fill[red!8] (630,150) rectangle (700,180);\node[font=\tiny] at (665,165) {-0.10};\node[anchor=west,font=\scriptsize] at (0,194) {Debt / earnings};\fill[blue!6] (330,184) rectangle (400,214);\node[font=\tiny] at (365,199) {0.07};\fill[blue!10] (405,184) rectangle (475,214);\node[font=\tiny] at (440,199) {0.12};\fill[red!10] (480,184) rectangle (550,214);\node[font=\tiny] at (515,199) {-0.12};\fill[red!17] (555,184) rectangle (625,214);\node[font=\tiny] at (590,199) {-0.20};\fill[blue!8] (630,184) rectangle (700,214);\node[font=\tiny] at (665,199) {0.09};\node[anchor=west,font=\scriptsize] at (0,228) {Duration};\fill[blue!7] (330,218) rectangle (400,248);\node[font=\tiny] at (365,233) {0.08};\fill[red!22] (405,218) rectangle (475,248);\node[font=\tiny] at (440,233) {-0.26};\fill[red!65] (480,218) rectangle (550,248);\node[font=\tiny] at (515,233) {-0.76};\fill[blue!17] (555,218) rectangle (625,248);\node[font=\tiny] at (590,233) {0.20};\fill[red!20] (630,218) rectangle (700,248);\node[font=\tiny] at (665,233) {-0.24};\node[anchor=west,font=\scriptsize] at (0,262) {Equity momentum};\fill[red!11] (330,252) rectangle (400,282);\node[font=\tiny] at (365,267) {-0.13};\fill[blue!8] (405,252) rectangle (475,282);\node[font=\tiny] at (440,267) {0.09};\fill[red!1] (480,252) rectangle (550,282);\node[font=\tiny] at (515,267) {-0.01};\fill[blue!12] (555,252) rectangle (625,282);\node[font=\tiny] at (590,267) {0.14};\fill[blue!25] (630,252) rectangle (700,282);\node[font=\tiny] at (665,267) {0.30};\node[anchor=west,font=\scriptsize] at (0,296) {Earnings-to-price};\fill[blue!2] (330,286) rectangle (400,316);\node[font=\tiny] at (365,301) {0.03};\fill[blue!2] (405,286) rectangle (475,316);\node[font=\tiny] at (440,301) {0.03};\fill[red!5] (480,286) rectangle (550,316);\node[font=\tiny] at (515,301) {-0.06};\fill[red!5] (555,286) rectangle (625,316);\node[font=\tiny] at (590,301) {-0.06};\fill[blue!5] (630,286) rectangle (700,316);\node[font=\tiny] at (665,301) {0.06};\node[anchor=west,font=\scriptsize] at (0,330) {Equity market value};\fill[blue!1] (330,320) rectangle (400,350);\node[font=\tiny] at (365,335) {0.01};\fill[blue!4] (405,320) rectangle (475,350);\node[font=\tiny] at (440,335) {0.04};\fill[red!1] (480,320) rectangle (550,350);\node[font=\tiny] at (515,335) {-0.01};\fill[blue!0] (555,320) rectangle (625,350);\node[font=\tiny] at (590,335) {0.00};\fill[blue!6] (630,320) rectangle (700,350);\node[font=\tiny] at (665,335) {0.07};\node[anchor=west,font=\scriptsize] at (0,364) {Equity volatility};\fill[blue!18] (330,354) rectangle (400,384);\node[font=\tiny] at (365,369) {0.21};\fill[red!1] (405,354) rectangle (475,384);\node[font=\tiny] at (440,369) {-0.02};\fill[red!1] (480,354) rectangle (550,384);\node[font=\tiny] at (515,369) {-0.01};\fill[red!4] (555,354) rectangle (625,384);\node[font=\tiny] at (590,369) {-0.04};\fill[red!19] (630,354) rectangle (700,384);\node[font=\tiny] at (665,369) {-0.22};\node[anchor=west,font=\scriptsize] at (0,398) {Total debt};\fill[blue!8] (330,388) rectangle (400,418);\node[font=\tiny] at (365,403) {0.10};\fill[blue!14] (405,388) rectangle (475,418);\node[font=\tiny] at (440,403) {0.16};\fill[red!11] (480,388) rectangle (550,418);\node[font=\tiny] at (515,403) {-0.13};\fill[blue!8] (555,388) rectangle (625,418);\node[font=\tiny] at (590,403) {0.09};\fill[blue!4] (630,388) rectangle (700,418);\node[font=\tiny] at (665,403) {0.05};\node[anchor=west,font=\scriptsize] at (0,432) {Bond momentum};\fill[blue!32] (330,422) rectangle (400,452);\node[font=\tiny] at (365,437) {0.37};\fill[red!6] (405,422) rectangle (475,452);\node[font=\tiny] at (440,437) {-0.07};\fill[blue!4] (480,422) rectangle (550,452);\node[font=\tiny] at (515,437) {0.05};\fill[red!38] (555,422) rectangle (625,452);\node[font=\tiny] at (590,437) {-0.44};\fill[blue!3] (630,422) rectangle (700,452);\node[font=\tiny] at (665,437) {0.04};\node[anchor=west,font=\scriptsize] at (0,466) {Industry momentum};\fill[red!10] (330,456) rectangle (400,486);\node[font=\tiny] at (365,471) {-0.12};\fill[blue!17] (405,456) rectangle (475,486);\node[font=\tiny] at (440,471) {0.20};\fill[red!2] (480,456) rectangle (550,486);\node[font=\tiny] at (515,471) {-0.03};\fill[blue!21] (555,456) rectangle (625,486);\node[font=\tiny] at (590,471) {0.24};\fill[blue!14] (630,456) rectangle (700,486);\node[font=\tiny] at (665,471) {0.17};\node[anchor=west,font=\scriptsize] at (0,500) {Momentum x rating};\fill[red!10] (330,490) rectangle (400,520);\node[font=\tiny] at (365,505) {-0.12};\fill[red!2] (405,490) rectangle (475,520);\node[font=\tiny] at (440,505) {-0.03};\fill[red!17] (480,490) rectangle (550,520);\node[font=\tiny] at (515,505) {-0.20};\fill[blue!7] (555,490) rectangle (625,520);\node[font=\tiny] at (590,505) {0.08};\fill[red!4] (630,490) rectangle (700,520);\node[font=\tiny] at (665,505) {-0.05};\node[anchor=west,font=\scriptsize] at (0,534) {Book leverage};\fill[red!3] (330,524) rectangle (400,554);\node[font=\tiny] at (365,539) {-0.04};\fill[red!9] (405,524) rectangle (475,554);\node[font=\tiny] at (440,539) {-0.10};\fill[blue!2] (480,524) rectangle (550,554);\node[font=\tiny] at (515,539) {0.03};\fill[blue!2] (555,524) rectangle (625,554);\node[font=\tiny] at (590,539) {0.03};\fill[red!1] (630,524) rectangle (700,554);\node[font=\tiny] at (665,539) {-0.01};\node[font=\scriptsize] at (1263,12) {Factor number};\node[font=\tiny] at (1113,33) {1};\node[font=\tiny] at (1188,33) {2};\node[font=\tiny] at (1263,33) {3};\node[font=\tiny] at (1338,33) {4};\node[font=\tiny] at (1413,33) {5};\node[anchor=west,font=\scriptsize] at (750,58) {Market leverage};\fill[blue!2] (1080,48) rectangle (1150,78);\node[font=\tiny] at (1115,63) {0.03};\fill[blue!5] (1155,48) rectangle (1225,78);\node[font=\tiny] at (1190,63) {0.06};\fill[red!3] (1230,48) rectangle (1300,78);\node[font=\tiny] at (1265,63) {-0.04};\fill[red!0] (1305,48) rectangle (1375,78);\node[font=\tiny] at (1340,63) {-0.00};\fill[red!9] (1380,48) rectangle (1450,78);\node[font=\tiny] at (1415,63) {-0.11};\node[anchor=west,font=\scriptsize] at (750,92) {Turnover volatility};\fill[blue!0] (1080,82) rectangle (1150,112);\node[font=\tiny] at (1115,97) {0.00};\fill[red!6] (1155,82) rectangle (1225,112);\node[font=\tiny] at (1190,97) {-0.07};\fill[blue!0] (1230,82) rectangle (1300,112);\node[font=\tiny] at (1265,97) {0.00};\fill[red!3] (1305,82) rectangle (1375,112);\node[font=\tiny] at (1340,97) {-0.04};\fill[red!1] (1380,82) rectangle (1450,112);\node[font=\tiny] at (1415,97) {-0.01};\node[anchor=west,font=\scriptsize] at (750,126) {Credit spread};\fill[blue!55] (1080,116) rectangle (1150,146);\node[font=\tiny] at (1115,131) {0.65};\fill[blue!18] (1155,116) rectangle (1225,146);\node[font=\tiny] at (1190,131) {0.21};\fill[blue!27] (1230,116) rectangle (1300,146);\node[font=\tiny] at (1265,131) {0.32};\fill[blue!36] (1305,116) rectangle (1375,146);\node[font=\tiny] at (1340,131) {0.42};\fill[red!11] (1380,116) rectangle (1450,146);\node[font=\tiny] at (1415,131) {-0.13};\node[anchor=west,font=\scriptsize] at (750,160) {Operating leverage};\fill[red!7] (1080,150) rectangle (1150,180);\node[font=\tiny] at (1115,165) {-0.09};\fill[red!3] (1155,150) rectangle (1225,180);\node[font=\tiny] at (1190,165) {-0.04};\fill[blue!7] (1230,150) rectangle (1300,180);\node[font=\tiny] at (1265,165) {0.08};\fill[blue!12] (1305,150) rectangle (1375,180);\node[font=\tiny] at (1340,165) {0.14};\fill[blue!2] (1380,150) rectangle (1450,180);\node[font=\tiny] at (1415,165) {0.02};\node[anchor=west,font=\scriptsize] at (750,194) {Profitability};\fill[blue!1] (1080,184) rectangle (1150,214);\node[font=\tiny] at (1115,199) {0.01};\fill[blue!5] (1155,184) rectangle (1225,214);\node[font=\tiny] at (1190,199) {0.06};\fill[red!7] (1230,184) rectangle (1300,214);\node[font=\tiny] at (1265,199) {-0.09};\fill[red!9] (1305,184) rectangle (1375,214);\node[font=\tiny] at (1340,199) {-0.11};\fill[blue!0] (1380,184) rectangle (1450,214);\node[font=\tiny] at (1415,199) {0.00};\node[anchor=west,font=\scriptsize] at (750,228) {Profitability change};\fill[blue!6] (1080,218) rectangle (1150,248);\node[font=\tiny] at (1115,233) {0.07};\fill[blue!4] (1155,218) rectangle (1225,248);\node[font=\tiny] at (1190,233) {0.05};\fill[red!6] (1230,218) rectangle (1300,248);\node[font=\tiny] at (1265,233) {-0.07};\fill[red!7] (1305,218) rectangle (1375,248);\node[font=\tiny] at (1340,233) {-0.08};\fill[blue!5] (1380,218) rectangle (1450,248);\node[font=\tiny] at (1415,233) {0.06};\node[anchor=west,font=\scriptsize] at (750,262) {Credit rating};\fill[red!16] (1080,252) rectangle (1150,282);\node[font=\tiny] at (1115,267) {-0.19};\fill[red!49] (1155,252) rectangle (1225,282);\node[font=\tiny] at (1190,267) {-0.57};\fill[blue!30] (1230,252) rectangle (1300,282);\node[font=\tiny] at (1265,267) {0.36};\fill[blue!2] (1305,252) rectangle (1375,282);\node[font=\tiny] at (1340,267) {0.02};\fill[red!2] (1380,252) rectangle (1450,282);\node[font=\tiny] at (1415,267) {-0.03};\node[anchor=west,font=\scriptsize] at (750,296) {Distance to default};\fill[blue!13] (1080,286) rectangle (1150,316);\node[font=\tiny] at (1115,301) {0.15};\fill[blue!14] (1155,286) rectangle (1225,316);\node[font=\tiny] at (1190,301) {0.16};\fill[red!15] (1230,286) rectangle (1300,316);\node[font=\tiny] at (1265,301) {-0.18};\fill[red!13] (1305,286) rectangle (1375,316);\node[font=\tiny] at (1340,301) {-0.16};\fill[blue!12] (1380,286) rectangle (1450,316);\node[font=\tiny] at (1415,301) {0.14};\node[anchor=west,font=\scriptsize] at (750,330) {Bond skewness};\fill[red!2] (1080,320) rectangle (1150,350);\node[font=\tiny] at (1115,335) {-0.03};\fill[red!10] (1155,320) rectangle (1225,350);\node[font=\tiny] at (1190,335) {-0.11};\fill[blue!4] (1230,320) rectangle (1300,350);\node[font=\tiny] at (1265,335) {0.05};\fill[red!2] (1305,320) rectangle (1375,350);\node[font=\tiny] at (1340,335) {-0.02};\fill[red!14] (1380,320) rectangle (1450,350);\node[font=\tiny] at (1415,335) {-0.16};\node[anchor=west,font=\scriptsize] at (750,364) {Spread momentum};\fill[red!10] (1080,354) rectangle (1150,384);\node[font=\tiny] at (1115,369) {-0.12};\fill[red!11] (1155,354) rectangle (1225,384);\node[font=\tiny] at (1190,369) {-0.12};\fill[blue!5] (1230,354) rectangle (1300,384);\node[font=\tiny] at (1265,369) {0.06};\fill[blue!16] (1305,354) rectangle (1375,384);\node[font=\tiny] at (1340,369) {0.18};\fill[red!32] (1380,354) rectangle (1450,384);\node[font=\tiny] at (1415,369) {-0.38};\node[anchor=west,font=\scriptsize] at (750,398) {Spread / default risk};\fill[red!14] (1080,388) rectangle (1150,418);\node[font=\tiny] at (1115,403) {-0.17};\fill[blue!6] (1155,388) rectangle (1225,418);\node[font=\tiny] at (1190,403) {0.07};\fill[red!4] (1230,388) rectangle (1300,418);\node[font=\tiny] at (1265,403) {-0.04};\fill[red!2] (1305,388) rectangle (1375,418);\node[font=\tiny] at (1340,403) {-0.02};\fill[blue!44] (1380,388) rectangle (1450,418);\node[font=\tiny] at (1415,403) {0.52};\node[anchor=west,font=\scriptsize] at (750,432) {Bond volatility};\fill[red!8] (1080,422) rectangle (1150,452);\node[font=\tiny] at (1115,437) {-0.09};\fill[blue!9] (1155,422) rectangle (1225,452);\node[font=\tiny] at (1190,437) {0.11};\fill[blue!7] (1230,422) rectangle (1300,452);\node[font=\tiny] at (1265,437) {0.08};\fill[blue!33] (1305,422) rectangle (1375,452);\node[font=\tiny] at (1340,437) {0.39};\fill[blue!7] (1380,422) rectangle (1450,452);\node[font=\tiny] at (1415,437) {0.09};\node[anchor=west,font=\scriptsize] at (750,466) {Market-volatility beta};\fill[red!1] (1080,456) rectangle (1150,486);\node[font=\tiny] at (1115,471) {-0.01};\fill[red!5] (1155,456) rectangle (1225,486);\node[font=\tiny] at (1190,471) {-0.05};\fill[blue!2] (1230,456) rectangle (1300,486);\node[font=\tiny] at (1265,471) {0.02};\fill[red!3] (1305,456) rectangle (1375,486);\node[font=\tiny] at (1340,471) {-0.04};\fill[red!5] (1380,456) rectangle (1450,486);\node[font=\tiny] at (1415,471) {-0.06};\node[anchor=west,font=\scriptsize] at (750,500) {Value at risk};\fill[red!8] (1080,490) rectangle (1150,520);\node[font=\tiny] at (1115,505) {-0.10};\fill[blue!2] (1155,490) rectangle (1225,520);\node[font=\tiny] at (1190,505) {0.03};\fill[blue!2] (1230,490) rectangle (1300,520);\node[font=\tiny] at (1265,505) {0.03};\fill[blue!16] (1305,490) rectangle (1375,520);\node[font=\tiny] at (1340,505) {0.19};\fill[red!3] (1380,490) rectangle (1450,520);\node[font=\tiny] at (1415,505) {-0.04};\node[anchor=west,font=\scriptsize] at (750,534) {Constant};\fill[blue!31] (1080,524) rectangle (1150,554);\node[font=\tiny] at (1115,539) {0.36};\fill[red!50] (1155,524) rectangle (1225,554);\node[font=\tiny] at (1190,539) {-0.59};\fill[red!6] (1230,524) rectangle (1300,554);\node[font=\tiny] at (1265,539) {-0.08};\fill[blue!17] (1305,524) rectangle (1375,554);\node[font=\tiny] at (1340,539) {0.20};\fill[blue!38] (1380,524) rectangle (1450,554);\node[font=\tiny] at (1415,539) {0.44};\end{tikzpicture}\end{center}
+Training through November 2020. Blue = positive, red = negative; darker = larger absolute coefficient. Factor labels follow the model normalization. These are exposure-map coefficients, not portfolio allocations or causal importance.
+
+
+\source{New K=5 snapshot; coefficient\_summary.json}
+\end{frame}
+
+\begin{frame}{Appendix: factor-count comparison metrics}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYYY@{}}
+\toprule
+Factors & Total R$^2$ & Time-series R$^2$ & Cross-sectional R$^2$ & Relative pricing error \\
+\midrule
+1 & 40.98\% & 29.92\% & 23.61\% & 71.25\% \\
+2 & 43.65\% & 33.13\% & 25.55\% & 68.27\% \\
+3 & 45.93\% & 34.46\% & 27.78\% & 66.29\% \\
+4 & 47.39\% & 35.48\% & 28.84\% & 64.97\% \\
+5 & 47.84\% & 35.71\% & 29.42\% & 64.13\% \\
+6 & 49.05\% & 37.15\% & 29.90\% & 62.78\% \\
+7 & 49.34\% & 37.18\% & 30.24\% & 62.80\% \\
+8 & 49.58\% & 37.57\% & 30.46\% & 62.11\% \\
+9 & 49.80\% & 37.73\% & 30.78\% & 62.30\% \\
+10 & 50.07\% & 37.81\% & 30.99\% & 62.41\% \\
+\bottomrule
+\end{tabularx}}
+All statistics refer to the same individual-bond test panel and article-formula aggregation. Lower relative pricing error is better; higher R$^2$ is better.
+
+
+\source{New 1--10 factor sensitivity; factor\_sweep\_summary.json}
 \end{frame}
 
 \begin{frame}{Appendix: sources}

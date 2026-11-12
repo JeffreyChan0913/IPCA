@@ -2,11 +2,18 @@
 
 Open the [HTML replication presentation](docs/replication_report.html). The [PDF](docs/replication_report.pdf) uses the Madrid / dolphin Beamer template from the supplied Phase 1 deck. The [editable LaTeX source](docs/replication_report.tex) is included.
 
-The presentation covers the overview and result, original data, our data, feature construction differences, Instrumented Principal Component Analysis, chronological training and testing, defined evaluation metrics, and comparisons. It defines individual bonds and characteristic-managed portfolios before reporting their performance. Thirty-one main slides are followed by five reference slides.
+The presentation covers the overview and result, original data, our data, feature construction differences, Instrumented Principal Component Analysis, chronological training and testing, defined evaluation metrics, and comparisons. It defines individual bonds and characteristic-managed portfolios before reporting their performance. Thirty main slides are followed by seventeen reference slides. The full feature-by-feature tables are in the appendix, after a visual 29-feature summary in the main presentation.
 
 In HTML, select **Presentation / reading view**, navigate with arrow keys, and press **N** for English speaker notes. The [feature comparison](docs/feature_comparison.md) explains concrete differences and missing evidence instead of using unexplained status labels.
 
 Rebuild using the existing environment: `python docs/build_replication_report.py`. Compile the generated LaTeX file twice with `pdflatex` for the PDF. Documentation builds do not run empirical estimation or download inputs. The [older methods-only deck](docs/methods_deck.html) remains available.
+
+## Factor-count experiment and coefficients
+
+The completed [one-to-ten factor experiment](docs/factor_count_experiment.md) holds every test key and month fixed. Individual-bond Total R² is 40.98% at one factor, 47.84% at five and 50.07% at ten. This is a sensitivity analysis, not an independent test for choosing the number of factors. The coefficient summary distinguishes Gamma, bond exposures and managed-portfolio weights.
+
+Reproduce with the existing environment: `python factor_sweep.py --workers 6`, then `python summarize_factor_sweep.py`. The worker count is six and each worker uses one numerical thread. Do not create another environment. Only aggregate experiment results and coefficients are tracked; test predictions and licensed inputs stay local.
+
 
 # Kelly–Palhares–Pruitt corporate bond IPCA: local TRACE research pipeline
 

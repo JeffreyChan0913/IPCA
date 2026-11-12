@@ -1,0 +1,620 @@
+{
+  "experiment": "One through ten latent IPCA factors",
+  "dataset": "Existing ml_osbap adaptation; original panel and K=5 run preserved",
+  "signature": "d21b58c4674b60e74bc40fa1febc0d9add24bffa022bee78fea0c063bba395b7",
+  "date": "2026-11-12",
+  "exact_paper_replication": false,
+  "initial_training_months": 36,
+  "data_and_dates_held_fixed": true,
+  "estimation_rows": 690341,
+  "test_rows": 609202,
+  "test_months": 184,
+  "first_test": "2005-09",
+  "last_test": "2020-12",
+  "rows_hash": "ad00a85446414c0e507385175c95a4f91f016aaa4081968c1272e0049b75e242",
+  "metric_profile": "Article-formula aggregation for main comparison; public-author-code metrics also retained",
+  "selection_limit": "Sensitivity on an already used evaluation period. Selecting K here requires a separate untouched validation/test design.",
+  "k5_baseline_max_absolute_fitted_return_difference": 4.135580766728708e-15,
+  "runs": [
+    {
+      "k": 1,
+      "status": "completed",
+      "signature": "d21b58c4674b60e74bc40fa1febc0d9add24bffa022bee78fea0c063bba395b7",
+      "training_months": 36,
+      "estimation_rows": 690341,
+      "test_rows": 609202,
+      "test_months": 184,
+      "first_test": "2005-09-30 00:00:00",
+      "last_test": "2020-12-31 00:00:00",
+      "metrics": {
+        "paper_text": {
+          "individual_bonds": {
+            "total_r2": 0.40981787714176376,
+            "time_series_r2": 0.29917816918802387,
+            "cross_section_r2": 0.23605659855949707,
+            "relative_pricing_error": 0.7125076358644886,
+            "rows": 609202,
+            "months": 184,
+            "assets": 14997,
+            "supplemental_forecast_r2": -0.0016894602036472417
+          },
+          "managed_portfolios": {
+            "total_r2": 0.9230203710949261,
+            "time_series_r2": 0.4284719480180659,
+            "cross_section_r2": 0.771423542983819,
+            "relative_pricing_error": 0.17693832804418125,
+            "rows": 5520,
+            "months": 184,
+            "assets": 30,
+            "supplemental_forecast_r2": -0.009064658277562199
+          }
+        },
+        "author_code": {
+          "individual_bonds": {
+            "total_r2": 0.40981787714176376,
+            "time_series_r2": 0.3467220793238322,
+            "cross_section_r2": 0.2510058351233535,
+            "relative_pricing_error": 0.5357733699698923,
+            "rows": 609202,
+            "months": 184,
+            "assets": 7128,
+            "supplemental_forecast_r2": -0.0016894602036472417
+          },
+          "managed_portfolios": {
+            "total_r2": 0.9230203710949261,
+            "time_series_r2": 0.4284719480180659,
+            "cross_section_r2": 0.771423542983819,
+            "relative_pricing_error": 0.17693832804418125,
+            "rows": 5520,
+            "months": 184,
+            "assets": 30,
+            "supplemental_forecast_r2": -0.009064658277562199
+          }
+        }
+      },
+      "all_converged": true,
+      "maximum_iterations": 6,
+      "elapsed_seconds": 1.7938228749999325
+    },
+    {
+      "k": 2,
+      "status": "completed",
+      "signature": "d21b58c4674b60e74bc40fa1febc0d9add24bffa022bee78fea0c063bba395b7",
+      "training_months": 36,
+      "estimation_rows": 690341,
+      "test_rows": 609202,
+      "test_months": 184,
+      "first_test": "2005-09-30 00:00:00",
+      "last_test": "2020-12-31 00:00:00",
+      "metrics": {
+        "paper_text": {
+          "individual_bonds": {
+            "total_r2": 0.43645441756287595,
+            "time_series_r2": 0.33133597208961857,
+            "cross_section_r2": 0.2554931631081482,
+            "relative_pricing_error": 0.6827175893626499,
+            "rows": 609202,
+            "months": 184,
+            "assets": 14997,
+            "supplemental_forecast_r2": -0.0022780546238037047
+          },
+          "managed_portfolios": {
+            "total_r2": 0.9535784987541126,
+            "time_series_r2": 0.559080011132708,
+            "cross_section_r2": 0.8580161007783439,
+            "relative_pricing_error": 0.145928830298858,
+            "rows": 5520,
+            "months": 184,
+            "assets": 30,
+            "supplemental_forecast_r2": -0.008793982256062538
+          }
+        },
+        "author_code": {
+          "individual_bonds": {
+            "total_r2": 0.43645441756287595,
+            "time_series_r2": 0.37452034009464263,
+            "cross_section_r2": 0.2691166674967638,
+            "relative_pricing_error": 0.5223255243004372,
+            "rows": 609202,
+            "months": 184,
+            "assets": 7128,
+            "supplemental_forecast_r2": -0.0022780546238037047
+          },
+          "managed_portfolios": {
+            "total_r2": 0.9535784987541126,
+            "time_series_r2": 0.559080011132708,
+            "cross_section_r2": 0.8580161007783438,
+            "relative_pricing_error": 0.1459288302988581,
+            "rows": 5520,
+            "months": 184,
+            "assets": 30,
+            "supplemental_forecast_r2": -0.008793982256062538
+          }
+        }
+      },
+      "all_converged": true,
+      "maximum_iterations": 25,
+      "elapsed_seconds": 2.0602535410007476
+    },
+    {
+      "k": 3,
+      "status": "completed",
+      "signature": "d21b58c4674b60e74bc40fa1febc0d9add24bffa022bee78fea0c063bba395b7",
+      "training_months": 36,
+      "estimation_rows": 690341,
+      "test_rows": 609202,
+      "test_months": 184,
+      "first_test": "2005-09-30 00:00:00",
+      "last_test": "2020-12-31 00:00:00",
+      "metrics": {
+        "paper_text": {
+          "individual_bonds": {
+            "total_r2": 0.45932732098295526,
+            "time_series_r2": 0.3445823300159248,
+            "cross_section_r2": 0.2777677576726574,
+            "relative_pricing_error": 0.6629222373227496,
+            "rows": 609202,
+            "months": 184,
+            "assets": 14997,
+            "supplemental_forecast_r2": -0.001731012542143251
+          },
+          "managed_portfolios": {
+            "total_r2": 0.9763903836666437,
+            "time_series_r2": 0.7162346806821103,
+            "cross_section_r2": 0.9185940798049337,
+            "relative_pricing_error": 0.11801727170799141,
+            "rows": 5520,
+            "months": 184,
+            "assets": 30,
+            "supplemental_forecast_r2": -0.009074592072805254
+          }
+        },
+        "author_code": {
+          "individual_bonds": {
+            "total_r2": 0.45932732098295526,
+            "time_series_r2": 0.3880906340474287,
+            "cross_section_r2": 0.29286610750752495,
+            "relative_pricing_error": 0.5090619357116749,
+            "rows": 609202,
+            "months": 184,
+            "assets": 7128,
+            "supplemental_forecast_r2": -0.001731012542143251
+          },
+          "managed_portfolios": {
+            "total_r2": 0.9763903836666437,
+            "time_series_r2": 0.7162346806821103,
+            "cross_section_r2": 0.9185940798049336,
+            "relative_pricing_error": 0.11801727170799146,
+            "rows": 5520,
+            "months": 184,
+            "assets": 30,
+            "supplemental_forecast_r2": -0.009074592072805254
+          }
+        }
+      },
+      "all_converged": true,
+      "maximum_iterations": 306,
+      "elapsed_seconds": 2.9903506660002677
+    },
+    {
+      "k": 4,
+      "status": "completed",
+      "signature": "d21b58c4674b60e74bc40fa1febc0d9add24bffa022bee78fea0c063bba395b7",
+      "training_months": 36,
+      "estimation_rows": 690341,
+      "test_rows": 609202,
+      "test_months": 184,
+      "first_test": "2005-09-30 00:00:00",
+      "last_test": "2020-12-31 00:00:00",
+      "metrics": {
+        "paper_text": {
+          "individual_bonds": {
+            "total_r2": 0.4739108743960069,
+            "time_series_r2": 0.35479302341860985,
+            "cross_section_r2": 0.2883876673343851,
+            "relative_pricing_error": 0.6497044141101544,
+            "rows": 609202,
+            "months": 184,
+            "assets": 14997,
+            "supplemental_forecast_r2": -0.0017828153984431605
+          },
+          "managed_portfolios": {
+            "total_r2": 0.9883442132493628,
+            "time_series_r2": 0.8415599785507416,
+            "cross_section_r2": 0.9471200826901272,
+            "relative_pricing_error": 0.07179462508664786,
+            "rows": 5520,
+            "months": 184,
+            "assets": 30,
+            "supplemental_forecast_r2": -0.009925601854057664
+          }
+        },
+        "author_code": {
+          "individual_bonds": {
+            "total_r2": 0.4739108743960069,
+            "time_series_r2": 0.40139714756274664,
+            "cross_section_r2": 0.3035465187009556,
+            "relative_pricing_error": 0.435676901479793,
+            "rows": 609202,
+            "months": 184,
+            "assets": 7128,
+            "supplemental_forecast_r2": -0.0017828153984431605
+          },
+          "managed_portfolios": {
+            "total_r2": 0.9883442132493628,
+            "time_series_r2": 0.8415599785507416,
+            "cross_section_r2": 0.9471200826901273,
+            "relative_pricing_error": 0.07179462508664786,
+            "rows": 5520,
+            "months": 184,
+            "assets": 30,
+            "supplemental_forecast_r2": -0.009925601854057664
+          }
+        }
+      },
+      "all_converged": true,
+      "maximum_iterations": 132,
+      "elapsed_seconds": 2.7358682089998183
+    },
+    {
+      "k": 5,
+      "status": "completed",
+      "signature": "d21b58c4674b60e74bc40fa1febc0d9add24bffa022bee78fea0c063bba395b7",
+      "training_months": 36,
+      "estimation_rows": 690341,
+      "test_rows": 609202,
+      "test_months": 184,
+      "first_test": "2005-09-30 00:00:00",
+      "last_test": "2020-12-31 00:00:00",
+      "metrics": {
+        "paper_text": {
+          "individual_bonds": {
+            "total_r2": 0.4783614866402489,
+            "time_series_r2": 0.35708838453840136,
+            "cross_section_r2": 0.2941851756671488,
+            "relative_pricing_error": 0.6412879609327309,
+            "rows": 609202,
+            "months": 184,
+            "assets": 14997,
+            "supplemental_forecast_r2": -0.000727618981137601
+          },
+          "managed_portfolios": {
+            "total_r2": 0.9907334406808688,
+            "time_series_r2": 0.8764167855855455,
+            "cross_section_r2": 0.9612681954414828,
+            "relative_pricing_error": 0.04957463630168225,
+            "rows": 5520,
+            "months": 184,
+            "assets": 30,
+            "supplemental_forecast_r2": -0.008531622639241787
+          }
+        },
+        "author_code": {
+          "individual_bonds": {
+            "total_r2": 0.4783614866402489,
+            "time_series_r2": 0.4075046097636041,
+            "cross_section_r2": 0.3091925589700293,
+            "relative_pricing_error": 0.4342574585531502,
+            "rows": 609202,
+            "months": 184,
+            "assets": 7128,
+            "supplemental_forecast_r2": -0.000727618981137601
+          },
+          "managed_portfolios": {
+            "total_r2": 0.9907334406808688,
+            "time_series_r2": 0.8764167855855455,
+            "cross_section_r2": 0.9612681954414827,
+            "relative_pricing_error": 0.049574636301682254,
+            "rows": 5520,
+            "months": 184,
+            "assets": 30,
+            "supplemental_forecast_r2": -0.008531622639241787
+          }
+        }
+      },
+      "all_converged": true,
+      "maximum_iterations": 140,
+      "elapsed_seconds": 4.049012625000614
+    },
+    {
+      "k": 6,
+      "status": "completed",
+      "signature": "d21b58c4674b60e74bc40fa1febc0d9add24bffa022bee78fea0c063bba395b7",
+      "training_months": 36,
+      "estimation_rows": 690341,
+      "test_rows": 609202,
+      "test_months": 184,
+      "first_test": "2005-09-30 00:00:00",
+      "last_test": "2020-12-31 00:00:00",
+      "metrics": {
+        "paper_text": {
+          "individual_bonds": {
+            "total_r2": 0.490524049277445,
+            "time_series_r2": 0.37154268203919966,
+            "cross_section_r2": 0.2990483977525232,
+            "relative_pricing_error": 0.6278455396217328,
+            "rows": 609202,
+            "months": 184,
+            "assets": 14997,
+            "supplemental_forecast_r2": 0.0005062876877810485
+          },
+          "managed_portfolios": {
+            "total_r2": 0.9944432788664551,
+            "time_series_r2": 0.9083243834314253,
+            "cross_section_r2": 0.9665945914143645,
+            "relative_pricing_error": 0.02499362270134056,
+            "rows": 5520,
+            "months": 184,
+            "assets": 30,
+            "supplemental_forecast_r2": -0.008061402312457
+          }
+        },
+        "author_code": {
+          "individual_bonds": {
+            "total_r2": 0.490524049277445,
+            "time_series_r2": 0.42194402915096363,
+            "cross_section_r2": 0.3138611334328424,
+            "relative_pricing_error": 0.4362646456761013,
+            "rows": 609202,
+            "months": 184,
+            "assets": 7128,
+            "supplemental_forecast_r2": 0.0005062876877810485
+          },
+          "managed_portfolios": {
+            "total_r2": 0.9944432788664551,
+            "time_series_r2": 0.9083243834314253,
+            "cross_section_r2": 0.9665945914143644,
+            "relative_pricing_error": 0.024993622701340555,
+            "rows": 5520,
+            "months": 184,
+            "assets": 30,
+            "supplemental_forecast_r2": -0.008061402312457
+          }
+        }
+      },
+      "all_converged": true,
+      "maximum_iterations": 128,
+      "elapsed_seconds": 4.960118166000029
+    },
+    {
+      "k": 7,
+      "status": "completed",
+      "signature": "d21b58c4674b60e74bc40fa1febc0d9add24bffa022bee78fea0c063bba395b7",
+      "training_months": 36,
+      "estimation_rows": 690341,
+      "test_rows": 609202,
+      "test_months": 184,
+      "first_test": "2005-09-30 00:00:00",
+      "last_test": "2020-12-31 00:00:00",
+      "metrics": {
+        "paper_text": {
+          "individual_bonds": {
+            "total_r2": 0.4934369751772846,
+            "time_series_r2": 0.371772161679888,
+            "cross_section_r2": 0.30242739739132757,
+            "relative_pricing_error": 0.6280251470269643,
+            "rows": 609202,
+            "months": 184,
+            "assets": 14997,
+            "supplemental_forecast_r2": 0.00086255321046802
+          },
+          "managed_portfolios": {
+            "total_r2": 0.9949573731151061,
+            "time_series_r2": 0.9145390145533753,
+            "cross_section_r2": 0.9695939710838186,
+            "relative_pricing_error": 0.015769773825374214,
+            "rows": 5520,
+            "months": 184,
+            "assets": 30,
+            "supplemental_forecast_r2": -0.008030227745973617
+          }
+        },
+        "author_code": {
+          "individual_bonds": {
+            "total_r2": 0.4934369751772846,
+            "time_series_r2": 0.42359604704314124,
+            "cross_section_r2": 0.31735212661025997,
+            "relative_pricing_error": 0.4429239919954611,
+            "rows": 609202,
+            "months": 184,
+            "assets": 7128,
+            "supplemental_forecast_r2": 0.00086255321046802
+          },
+          "managed_portfolios": {
+            "total_r2": 0.9949573731151061,
+            "time_series_r2": 0.9145390145533753,
+            "cross_section_r2": 0.9695939710838187,
+            "relative_pricing_error": 0.01576977382537422,
+            "rows": 5520,
+            "months": 184,
+            "assets": 30,
+            "supplemental_forecast_r2": -0.008030227745973617
+          }
+        }
+      },
+      "all_converged": true,
+      "maximum_iterations": 308,
+      "elapsed_seconds": 7.983405416000096
+    },
+    {
+      "k": 8,
+      "status": "completed",
+      "signature": "d21b58c4674b60e74bc40fa1febc0d9add24bffa022bee78fea0c063bba395b7",
+      "training_months": 36,
+      "estimation_rows": 690341,
+      "test_rows": 609202,
+      "test_months": 184,
+      "first_test": "2005-09-30 00:00:00",
+      "last_test": "2020-12-31 00:00:00",
+      "metrics": {
+        "paper_text": {
+          "individual_bonds": {
+            "total_r2": 0.4958418912923822,
+            "time_series_r2": 0.37567152547599486,
+            "cross_section_r2": 0.3046202331385561,
+            "relative_pricing_error": 0.6211324297696997,
+            "rows": 609202,
+            "months": 184,
+            "assets": 14997,
+            "supplemental_forecast_r2": 0.0010775255340216283
+          },
+          "managed_portfolios": {
+            "total_r2": 0.9954474959729994,
+            "time_series_r2": 0.9182972144224337,
+            "cross_section_r2": 0.9718097431254774,
+            "relative_pricing_error": 0.012668404373096312,
+            "rows": 5520,
+            "months": 184,
+            "assets": 30,
+            "supplemental_forecast_r2": -0.007830669972645588
+          }
+        },
+        "author_code": {
+          "individual_bonds": {
+            "total_r2": 0.4958418912923822,
+            "time_series_r2": 0.4260121182957324,
+            "cross_section_r2": 0.31942269896067715,
+            "relative_pricing_error": 0.4372514100399002,
+            "rows": 609202,
+            "months": 184,
+            "assets": 7128,
+            "supplemental_forecast_r2": 0.0010775255340216283
+          },
+          "managed_portfolios": {
+            "total_r2": 0.9954474959729994,
+            "time_series_r2": 0.9182972144224337,
+            "cross_section_r2": 0.9718097431254773,
+            "relative_pricing_error": 0.012668404373096319,
+            "rows": 5520,
+            "months": 184,
+            "assets": 30,
+            "supplemental_forecast_r2": -0.007830669972645588
+          }
+        }
+      },
+      "all_converged": true,
+      "maximum_iterations": 254,
+      "elapsed_seconds": 8.48398300000008
+    },
+    {
+      "k": 9,
+      "status": "completed",
+      "signature": "d21b58c4674b60e74bc40fa1febc0d9add24bffa022bee78fea0c063bba395b7",
+      "training_months": 36,
+      "estimation_rows": 690341,
+      "test_rows": 609202,
+      "test_months": 184,
+      "first_test": "2005-09-30 00:00:00",
+      "last_test": "2020-12-31 00:00:00",
+      "metrics": {
+        "paper_text": {
+          "individual_bonds": {
+            "total_r2": 0.49801176109479306,
+            "time_series_r2": 0.3772741548533217,
+            "cross_section_r2": 0.30777779047591086,
+            "relative_pricing_error": 0.6229903852088151,
+            "rows": 609202,
+            "months": 184,
+            "assets": 14997,
+            "supplemental_forecast_r2": 0.001326849414824971
+          },
+          "managed_portfolios": {
+            "total_r2": 0.9957784281619992,
+            "time_series_r2": 0.9268792656769106,
+            "cross_section_r2": 0.976691658718699,
+            "relative_pricing_error": 0.0119265614937448,
+            "rows": 5520,
+            "months": 184,
+            "assets": 30,
+            "supplemental_forecast_r2": -0.007450461694855193
+          }
+        },
+        "author_code": {
+          "individual_bonds": {
+            "total_r2": 0.49801176109479306,
+            "time_series_r2": 0.42775738163158766,
+            "cross_section_r2": 0.3225503922223247,
+            "relative_pricing_error": 0.4330230123210822,
+            "rows": 609202,
+            "months": 184,
+            "assets": 7128,
+            "supplemental_forecast_r2": 0.001326849414824971
+          },
+          "managed_portfolios": {
+            "total_r2": 0.9957784281619992,
+            "time_series_r2": 0.9268792656769106,
+            "cross_section_r2": 0.9766916587186992,
+            "relative_pricing_error": 0.011926561493744799,
+            "rows": 5520,
+            "months": 184,
+            "assets": 30,
+            "supplemental_forecast_r2": -0.007450461694855193
+          }
+        }
+      },
+      "all_converged": true,
+      "maximum_iterations": 110,
+      "elapsed_seconds": 10.101826999999503
+    },
+    {
+      "k": 10,
+      "status": "completed",
+      "signature": "d21b58c4674b60e74bc40fa1febc0d9add24bffa022bee78fea0c063bba395b7",
+      "training_months": 36,
+      "estimation_rows": 690341,
+      "test_rows": 609202,
+      "test_months": 184,
+      "first_test": "2005-09-30 00:00:00",
+      "last_test": "2020-12-31 00:00:00",
+      "metrics": {
+        "paper_text": {
+          "individual_bonds": {
+            "total_r2": 0.5006759230376928,
+            "time_series_r2": 0.3780819544986312,
+            "cross_section_r2": 0.3099206067999485,
+            "relative_pricing_error": 0.6241202532799663,
+            "rows": 609202,
+            "months": 184,
+            "assets": 14997,
+            "supplemental_forecast_r2": 0.0014480443957515243
+          },
+          "managed_portfolios": {
+            "total_r2": 0.9962206417159507,
+            "time_series_r2": 0.9257379194544161,
+            "cross_section_r2": 0.9787965817433905,
+            "relative_pricing_error": 0.010816120407877218,
+            "rows": 5520,
+            "months": 184,
+            "assets": 30,
+            "supplemental_forecast_r2": -0.0072505772593063345
+          }
+        },
+        "author_code": {
+          "individual_bonds": {
+            "total_r2": 0.5006759230376928,
+            "time_series_r2": 0.42939856059063763,
+            "cross_section_r2": 0.32449785415492366,
+            "relative_pricing_error": 0.4282462916113488,
+            "rows": 609202,
+            "months": 184,
+            "assets": 7128,
+            "supplemental_forecast_r2": 0.0014480443957515243
+          },
+          "managed_portfolios": {
+            "total_r2": 0.9962206417159507,
+            "time_series_r2": 0.9257379194544161,
+            "cross_section_r2": 0.9787965817433903,
+            "relative_pricing_error": 0.010816120407877218,
+            "rows": 5520,
+            "months": 184,
+            "assets": 30,
+            "supplemental_forecast_r2": -0.0072505772593063345
+          }
+        }
+      },
+      "all_converged": true,
+      "maximum_iterations": 467,
+      "elapsed_seconds": 17.70547549999992
+    }
+  ]
+}
