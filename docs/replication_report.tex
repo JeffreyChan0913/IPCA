@@ -1,0 +1,697 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+\usetheme{Madrid}
+\usecolortheme{dolphin}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,booktabs,array,tabularx,adjustbox,xcolor,tikz}
+\definecolor{DeepBlue}{HTML}{1F4E79}
+\definecolor{SoftBlue}{HTML}{EAF2F8}
+\definecolor{DarkGray}{HTML}{333333}
+\setbeamercolor{title}{fg=DeepBlue}
+\setbeamercolor{frametitle}{fg=DeepBlue}
+\setbeamercolor{structure}{fg=DeepBlue}
+\setbeamercolor{block title}{fg=white,bg=DeepBlue}
+\setbeamercolor{block body}{fg=DarkGray,bg=SoftBlue}
+\newcommand{\source}[1]{\vfill{\scriptsize\color{gray}\textit{Source: #1}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\title{Modeling Corporate Bond Returns}
+\subtitle{Empirical Replication}
+\author{Jeffrey Chan}
+\institute{Stony Brook University Applied Mathematics and Statistics}
+\date{November 2026}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{Agenda}
+\footnotesize
+
+\begin{itemize}
+\item Research overview and current result
+\item The paper's data and our data
+\item Feature construction and differences
+\item Instrumented Principal Component Analysis
+\item Training and test design
+\item Performance measures and model comparisons
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Overview: result and main limitation}
+\footnotesize
+
+\begin{block}{Research question}
+Can five common return components explain corporate bond returns when bond characteristics determine exposure?
+\end{block}
+We implement \textbf{Instrumented Principal Component Analysis (IPCA)}. Individual-bond total R$^2$ is \textbf{47.84\%}, compared with \textbf{50.7\%} in the paper. R$^2$ measures how closely fitted returns match observed returns.
+
+The paper's main experiment uses \textbf{Intercontinental Exchange (ICE) Bank of America (BofA)} bond data. Our target returns come from the \textbf{Trade Reporting and Compliance Engine (TRACE)} through a published research panel.
+
+
+\begin{block}{Main limitation}
+Our data combine TRACE-based returns with provider-supplied features, some derived from ICE data. Several definitions, the sample and data processing differ from the paper. This supports a methodology replication, rather than identical reproduction.
+\end{block}
+
+\source{Paper §II and Table IV; project main-run audit}
+\end{frame}
+
+\begin{frame}{The paper's data}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}p{0.22\textwidth}Y@{}}
+\toprule
+Input & Source and role \\
+\midrule
+Bond universe & All eligible constituent bonds of ICE BofA investment-grade C0A0 and high-yield H0A0 indices. These are index identifiers, not two model factors. \\
+Bond returns and analytics & ICE supplies total returns, Treasury-hedge returns, option-adjusted spreads and spread durations. \\
+Issuer information & Stock-market and financial-statement inputs generate valuation, debt, leverage and profitability characteristics. \\
+Return histories / market series & Bond and stock histories, credit ratings, equity factors and market volatility generate risk and momentum measures. \\
+\bottomrule
+\end{tabularx}}
+\textbf{Final article sample:} 14,600 bonds and 555,894 bond-month observations over 264 months. Table IV uses January 1999--December 2020. Section II.A instead states December 1999 as its start.
+
+The 29 features combine directly observed contract terms, vendor-calculated analytics, accounting ratios and calculations from return histories. The paper defines these in Appendix A. They are not all directly downloaded raw columns.
+
+
+\source{Paper §II.A--B, Appendix A and Table IV}
+\end{frame}
+
+\begin{frame}{Our data and processing}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}p{0.22\textwidth}Y@{}}
+\toprule
+Input & What we use \\
+\midrule
+Feature file & Open Source Bond Asset Pricing (OSBAP), October 2024 machine-learning release: 1,102,569 rows, 381 columns, July 2002--November 2022. Select the 29 relevant scores, excluding supplied model forecasts. \\
+Return / scaling file & Published OSBAP monthly TRACE panel. Corporate total return minus its matched Treasury return forms our credit excess return. \\
+Source-side processing & The provider fills missing characteristics with each month's median, then ranks them. We retain its scores and divide by two. \\
+Our alignment / screens & Match bond identifier and next calendar month exactly. Check formation availability, return endpoints, raw duration and spread. Keep targets through December 2020. \\
+\bottomrule
+\end{tabularx}}
+\textbf{Separate local branch:} Wharton Research Data Services (WRDS) TRACE exports plus stock, accounting and market records support cleaning and diagnostic comparisons. This branch does not generate the headline OSBAP result.
+
+
+\source{Actual downloaded files; ml\_osbap source and sample audit}
+\end{frame}
+
+\begin{frame}{Paper data versus our data}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYY@{}}
+\toprule
+Configuration & Paper & Our main run \\
+\midrule
+Returns & ICE total return minus proprietary Treasury hedge & TRACE-derived OSBAP total return minus matched Treasury return \\
+Features & 29 characteristics built from vendor, issuer and historical inputs & 29 selected provider scores, including ICE-derived characteristics \\
+Missing values & Keep months with all 29 characteristics available & Provider filled missing values before releasing ranked scores \\
+Return scaling & Spread duration $\times$ option-adjusted spread, with a floor & Modified duration $\times$ credit spread, with public-code normalization \\
+Spread screen & 50--2,000 basis points & 20--2,000 basis points, following public author code \\
+Final estimation sample & 555,894 rows, Jan 1999--Dec 2020 convention & 690,341 rows, Sep 2002--Dec 2020 \\
+\bottomrule
+\end{tabularx}}
+A \textbf{basis point} is 0.01 percentage points. Modified duration concerns yield changes. Spread duration concerns credit-spread changes.
+
+
+\source{Paper §II and Eq. (10); public author preprocessing; saved sample audit}
+\end{frame}
+
+\begin{frame}{Feature comparison: 1--3}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
+\midrule
+\textbf{1. Bond age} & Years since the bond was issued. & Years since issuance divided by the bond's original life. & Different: a 5-year-old 10-year bond becomes 0.5, rather than 5. \\
+\textbf{2. Coupon} & The contractual annual coupon rate. & The provider's coupon score. & Same type of input. We have its rank, so cannot compare the original coupon values. \\
+\textbf{3. Face value} & The amount outstanding for the bond issue. & The provider's issue-size score. & Same type of input. Original amounts and historical updates are unavailable for comparison. \\
+\bottomrule
+\end{tabularx}}
+
+\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+\end{frame}
+
+\begin{frame}{Feature comparison: 4--6}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
+\midrule
+\textbf{4. Book-to-price} & Book equity plus preferred stock, divided by equity market value. & The provider's book-to-price score. & The concept matches. Original accounting inputs and release dates have not been matched. \\
+\textbf{5. Debt / earnings before interest, taxes, depreciation and amortization (EBITDA)} & Total debt divided by EBITDA. & Quarterly debt divided by sales minus cost of goods sold and selling, general and administrative expenses. & Exact accounting inputs and release dates have not been matched. \\
+\textbf{6. Duration} & Price sensitivity to a change in the credit spread. & The provider's ICE-derived spread-duration score. & The predictor has the same concept. Our separate return-scaling input is modified duration. \\
+\bottomrule
+\end{tabularx}}
+
+\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+\end{frame}
+
+\begin{frame}{Feature comparison: 7--9}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
+\midrule
+\textbf{7. Equity momentum} & Issuer stock return over months 6 to 2 before formation. & Provider six-month momentum excluding the latest month. & The intended period is similar. Exact compounding and source returns have not been checked. \\
+\textbf{8. Earnings-to-price} & Net income divided by equity market value. & The provider's earnings-to-price score. & Original earnings, equity values and publication dates have not been matched. \\
+\textbf{9. Equity market capitalization} & Market value of the issuer's equity. & The provider's equity-size score. & The concept matches. We cannot compare its original values and eligible stock universe. \\
+\bottomrule
+\end{tabularx}}
+
+\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+\end{frame}
+
+\begin{frame}{Feature comparison: 10--12}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
+\midrule
+\textbf{10. Equity volatility} & Volatility of issuer stock returns. & Provider uses a 180-day window. The authors' alternate public-data code maps a 21-day input. & The article's definition does not resolve this window difference. Exact alignment is not established. \\
+\textbf{11. Firm total debt} & Issuer long-term debt plus short-term debt. & The provider's total-debt score. & The concept matches. Accounting vintages and release dates have not been matched. \\
+\textbf{12. Bond momentum} & Bond return over months 6 to 2 before formation. & Provider sums six-month returns excluding the latest month. & Exact return type and aggregation have not been matched. \\
+\bottomrule
+\end{tabularx}}
+
+\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+\end{frame}
+
+\begin{frame}{Feature comparison: 13--15}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
+\midrule
+\textbf{13. Industry momentum} & Bond momentum after adjusting for its industry. & Momentum of the Fama--French 17-industry portfolio. & Different: industry portfolio momentum is not the bond's industry-adjusted momentum. \\
+\textbf{14. Momentum $\times$ rating} & Bond momentum multiplied by numerical credit rating. & The provider's momentum-by-rating score. & The interaction matches in name. Its underlying momentum and rating histories have not been matched. \\
+\textbf{15. Book leverage} & (Book equity + debt + minority interest - cash - inventory) / (book equity - preferred stock). & The provider's quarterly accounting leverage score. & Original accounting components and release dates have not been matched. \\
+\bottomrule
+\end{tabularx}}
+
+\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+\end{frame}
+
+\begin{frame}{Feature comparison: 16--18}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
+\midrule
+\textbf{16. Market leverage} & (Equity market value + debt + minority interest + preferred stock - cash - inventory) / equity market value. & The provider's market leverage score. & Original debt, minority interest, preferred stock, cash and inventory have not been matched. \\
+\textbf{17. Turnover volatility} & Variation over time in quarterly sales divided by assets. & The provider's turnover-volatility score. & The concept matches. The precise history and minimum-observation rule have not been matched. \\
+\textbf{18. Credit spread} & Option-adjusted spread (OAS): yield compensation after adjusting for embedded options. & Provider ICE-derived spread score. Return scaling separately uses OSBAP credit spread. & Ranked predictor and raw scaling input are different objects. Original OAS values are unavailable. \\
+\bottomrule
+\end{tabularx}}
+
+\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+\end{frame}
+
+\begin{frame}{Feature comparison: 19--21}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
+\midrule
+\textbf{19. Operating leverage} & Sales minus EBITDA, divided by EBITDA. & The provider's operating-leverage score. & The concept matches. Exact accounting fields and availability dates have not been matched. \\
+\textbf{20. Profitability} & Nonfinancial: gross profit / assets. Financial: (sales - expenses + depreciation) / (equity - preferred stock). & Provider quarterly revenue minus cost of goods sold, divided by assets. & The provider description does not establish whether it applies the paper's financial-firm formula. \\
+\textbf{21. Profitability change} & Five-year change in profitability. & The provider's five-year profitability-change score. & The intended horizon matches. Underlying profitability and publication timing remain unmatched. \\
+\bottomrule
+\end{tabularx}}
+
+\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+\end{frame}
+
+\begin{frame}{Feature comparison: 22--24}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
+\midrule
+\textbf{22. Credit rating} & A numerical credit rating from 1 (AAA) to 22 (default). & Provider rating score and a raw numerical field spanning 1--22. & The scale matches. The exact historical vendor ratings have not been compared. \\
+\textbf{23. Distance to default} & A structural measure of how far the firm is from default. The article cites Shumway (2001). & Provider cites Bharath and Shumway (2008). & The citation differs. Without the raw calculation, we cannot establish whether the formulas match. \\
+\textbf{24. Bond skewness} & Asymmetry of the past 60 monthly bond returns. & Provider uses up to 60 months, starting with at least 12 observations. & Early histories can be shorter. The original return history and missing-data rule have not been matched. \\
+\bottomrule
+\end{tabularx}}
+
+\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+\end{frame}
+
+\begin{frame}{Feature comparison: 25--27}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
+\midrule
+\textbf{25. Spread momentum} & Log spread six months ago minus current log spread. & The provider's six-month spread-momentum score. & The concept matches. Original spread values and endpoints have not been compared. \\
+\textbf{26. Spread relative to default risk} & Spread divided by estimated default probability from distance to default. & The provider's spread-to-default-risk score. & The concept matches. Its original spread and default-probability calculations have not been compared. \\
+\textbf{27. Bond volatility} & Standard deviation of the past 24 monthly bond returns. & Provider uses up to 36 months, starting with at least 12 observations. & Different: 36 months instead of 24, with a shorter initial-history rule. \\
+\bottomrule
+\end{tabularx}}
+
+\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+\end{frame}
+
+\begin{frame}{Feature comparison: 28--29}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYYY@{}}
+\toprule
+Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
+\midrule
+\textbf{28. Value at Risk (VaR)} & Second-lowest credit excess return in 36 months, requiring at least 24 observations. & Provider historical 95\% VaR of total returns, starting with at least 12 observations. & Different return type, tail calculation and minimum history. \\
+\textbf{29. Volatility Index (VIX) beta} & Sensitivity to current and lagged VIX levels over 60 months, with equity and bond-factor controls. & Provider documents changes in VIX and its lag, starting with at least 12 observations. & Different: changes rather than levels, and shorter initial histories. \\
+\bottomrule
+\end{tabularx}}
+
+\source{Paper Appendix A; Dickerson, Nozawa and Robotti (Oct 2024), Table A.5}
+\end{frame}
+
+\begin{frame}{Instrumented Principal Component Analysis}
+\footnotesize
+
+\begin{block}{The idea}
+Represent each bond return using five hidden common return components. Bond characteristics determine how strongly each bond responds to them.
+\end{block}
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YY@{}}
+\toprule
+Principal Component Analysis (PCA) & Instrumented Principal Component Analysis (IPCA) \\
+\midrule
+Each bond has an independently estimated exposure. Basic PCA keeps it fixed over time. & A shared coefficient matrix converts each month's characteristics into the bond's exposures. \\
+Loadings come from the return covariance structure. & The model jointly estimates the shared mapping and latent factor returns. \\
+\bottomrule
+\end{tabularx}}
+``Instrumented'' means that the observed characteristics generate the exposures. The five factors are estimated common return components, rather than five chosen features or the two ICE index returns.
+
+
+\source{Paper Eqs. (1)--(4); adapted from the supplied Phase 1 deck}
+\end{frame}
+
+\begin{frame}{The equation and its dimensions}
+\footnotesize
+
+\[r_{i,t+1}=\beta_{i,t}^{\prime}f_{t+1}+\epsilon_{i,t+1},\qquad \beta_{i,t}=\Gamma^{\prime}z_{i,t}\]
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYY@{}}
+\toprule
+Object & Size & Meaning \\
+\midrule
+r & One value & The bond's scaled credit excess return next month. \\
+z & 30 $\times$ 1 & 29 characteristic scores plus one constant, known at formation. \\
+$\Gamma$ (Gamma) & 30 $\times$ 5 & Shared coefficients translating characteristics into exposures. \\
+$\beta$ (beta) & 5 $\times$ 1 & This bond's five exposures this month. \\
+f & 5 $\times$ 1 & The five common factor returns for the next month. \\
+\bottomrule
+\end{tabularx}}
+Multiply each factor return by the bond's exposure and add the five contributions. All bonds share the same five factor returns, with different beta weights.
+
+
+\source{Paper Eq. (1); supplied Phase 1 deck}
+\end{frame}
+
+\begin{frame}{A numerical example of a factor and exposure}
+\footnotesize
+For illustration, suppose there are two factors rather than five.
+
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YY@{}}
+\toprule
+Bond input / model output & Example \\
+\midrule
+Shared factor returns for this month & Factor 1: +1.0\% \textperiodcentered{} Factor 2: -0.4\% \\
+Bond's exposures, generated from its characteristics & Factor 1 exposure: 1.2 \textperiodcentered{} Factor 2 exposure: 0.5 \\
+Fitted bond return & 1.2 $\times$ 1.0\% + 0.5 $\times$ (-0.4\%) = 1.0\% \\
+\bottomrule
+\end{tabularx}}
+
+\begin{block}{Where does a factor return come from?}
+Given the exposures, regress that month's realized bond returns on those exposures. The regression slopes are the factor returns. Given the factor returns, a pooled regression updates Gamma.
+\end{block}
+The numerical example explains the mechanism. It is not an empirical observation or a forecast.
+
+
+\source{Supplied Phase 1 deck, matrix example and factor explanation}
+\end{frame}
+
+\begin{frame}{Estimating the model}
+\footnotesize
+\textbf{Ordinary least squares (OLS)} chooses regression coefficients to minimize squared errors. IPCA alternates two OLS problems, called \textbf{alternating least squares (ALS)}.
+
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YY@{}}
+\toprule
+Step & Calculation \\
+\midrule
+1. Start with factor estimates & Use a singular value decomposition of characteristic-weighted return information. \\
+2. Hold factors fixed & Pool bond-month observations and regress returns on every characteristic $\times$ factor combination to update Gamma. \\
+3. Hold Gamma fixed & For each month, regress returns on the current exposures to update that month's factors. \\
+4. Repeat and normalize & Rotate the estimates to a consistent scale without changing fitted returns. Stop when the largest parameter change is below 0.0001. \\
+\bottomrule
+\end{tabularx}}
+With 30 instruments and five factors, Gamma has 150 coefficients. Our implementation aggregates regression information by month to reduce memory use. All 184 expanding estimates converged, with at most 140 iterations.
+
+
+\source{Paper §I; original MATLAB ALS; saved numerical checks}
+\end{frame}
+
+\begin{frame}{Training and test periods}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YY@{}}
+\toprule
+Stage & Our main run \\
+\midrule
+Estimation panel & 690,341 bond-months, September 2002--December 2020. \\
+Initial training & First 36 months: September 2002--August 2005. \\
+First test month & September 2005. Estimate Gamma using training data, then use August characteristics for September exposures. \\
+Following tests & Add each completed month to the training history and re-estimate. The training window expands. \\
+All test observations & 609,202 bond-months over 184 months, September 2005--December 2020. \\
+\bottomrule
+\end{tabularx}}
+
+\begin{block}{Meaning of out-of-sample evaluation}
+The test return is excluded when estimating Gamma. However, the test month's factor returns are fitted from that month's realized returns. This evaluates a previously estimated exposure model, rather than predicting unknown factor returns in advance.
+\end{block}
+
+\source{Saved sample and expanding-estimation audit; Paper Table IV}
+\end{frame}
+
+\begin{frame}{What are individual bonds and managed portfolios?}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYY@{}}
+\toprule
+Evaluation unit & Definition & Number in our test panel \\
+\midrule
+Individual bonds & Each row is one bond's return in one month. Its characteristics generate its own five exposures. & 609,202 bond-month observations. \\
+Characteristic-managed portfolios & Each month, weight the bond returns using one characteristic score and average across available bonds. Positive scores receive positive weights and negative scores negative weights. & 29 characteristic-weighted return series plus one constant-weighted series = 30 portfolios. \\
+\bottomrule
+\end{tabularx}}
+
+\[x_{l,t+1}=\frac{1}{N_t}\sum_{i=1}^{N_t}z_{i,t,l}r_{i,t+1}\]
+These portfolios summarize return patterns across many bonds. Averaging diversifies bond-specific noise, so their fit can be much higher. \textbf{Thirty portfolios still use the same five-factor model.}
+
+
+\source{Paper Eq. (4); managed\_predictions implementation}
+\end{frame}
+
+\begin{frame}{Total R$^2$: fit across all bond-months}
+\footnotesize
+
+\[R^2_{\mathrm{Total}}=1-\frac{\sum_{i,t}(r_{i,t}-\hat r_{i,t})^2}{\sum_{i,t}r_{i,t}^2}\]
+
+\begin{itemize}
+\item An error is actual return minus fitted return. Squaring prevents positive and negative errors from canceling.
+\item Pool all eligible bond-months before taking the ratio. Higher R$^2$ indicates a better fit.
+\item A zero-return fit has R$^2$ = 0. A fit worse than zero can have negative R$^2$.
+\end{itemize}
+
+\begin{block}{Illustrative arithmetic}
+If squared returns sum to 100 and squared errors sum to 50, Total R$^2$ = 1 - 50 / 100 = 50\%.
+\end{block}
+The paper uses a zero-return reference, rather than the sample-mean reference familiar from many regression summaries.
+
+
+\source{Paper Eq. (6); paper\_metrics}
+\end{frame}
+
+\begin{frame}{Time-series and cross-sectional R$^2$}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYY@{}}
+\toprule
+Metric & How it is calculated & Question \\
+\midrule
+Time-series R$^2$ & For each bond, calculate 1 minus its squared-error sum divided by its squared-return sum. Average these bond-level statistics, weighted by their observation counts. & How well does the model fit each bond through time? \\
+Cross-sectional R$^2$ & For each month, calculate 1 minus the squared-error sum across bonds divided by the squared-return sum across bonds. Then average the monthly statistics. & How well does the model fit the cross section of bonds in a typical month? \\
+\bottomrule
+\end{tabularx}}
+
+\begin{block}{Why can these differ from Total R$^2$?}
+The ratios are formed before averaging. Total R$^2$ instead pools all squared returns before calculating one ratio.
+\end{block}
+The article gives each month equal weight for cross-sectional R$^2$. Public author code instead weights months by their number of observations and applies additional history filters.
+
+
+\source{Paper Eqs. (7)--(8); author r2\_ts.m / r2\_cs.m; paper\_metrics}
+\end{frame}
+
+\begin{frame}{Relative pricing error: fit of average returns}
+\footnotesize
+For each bond, average its actual returns and its fitted errors over the test period. The mean fitted error is the bond's pricing error.
+
+
+\[\mathrm{Relative\ pricing\ error}=\frac{\sum_i\bar e_i^2}{\sum_i\bar r_i^2}\]
+
+\begin{block}{Interpretation}
+A lower value means smaller unexplained average returns relative to the size of average returns. Zero means no average pricing error. A value above 100\% is possible.
+\end{block}
+This is an error ratio, not R$^2$ and not the proportion of correctly predicted observations.
+
+The article gives each asset equal weight. Public author code uses observation weights and keeps assets with more than 36 test observations. We show these calculation rules separately.
+
+
+\source{Paper Eq. (9); author alphanorm.m; saved same-fit metric calculation}
+\end{frame}
+
+\begin{frame}{Performance compared with the paper}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYY@{}}
+\toprule
+Evaluation unit / metric & Paper & Our result \\
+\midrule
+Individual bonds: Total R$^2$ & 50.7\% & 47.84\% \\
+Individual bonds: time-series R$^2$ & 44.6\% & 35.71\% \\
+Individual bonds: cross-sectional R$^2$ & 34.0\% & 29.42\% \\
+Individual bonds: relative pricing error & 63.4\% & 64.13\% \\
+\bottomrule
+\end{tabularx}}
+This table uses the \textbf{article's metric aggregation rules} for our saved fits. Thus it compares the same definitions of the statistics, while data, features, screens and test periods still differ.
+
+
+\begin{block}{Interpretation}
+Individual-bond pooled fit is 2.86 percentage points below the paper. Time-series and cross-sectional fit are lower, and relative pricing error is slightly higher.
+\end{block}
+
+\source{Paper Table IV, five factors; saved article-formula aggregation}
+\end{frame}
+
+\begin{frame}{Characteristic-managed portfolio performance}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYY@{}}
+\toprule
+Metric & Paper & Our result \\
+\midrule
+Total R$^2$ & 98.5\% & 99.07\% \\
+Time-series R$^2$ & 79.0\% & 87.64\% \\
+Cross-sectional R$^2$ & 93.6\% & 96.13\% \\
+Relative pricing error & 1.8\% & 4.96\% \\
+\bottomrule
+\end{tabularx}}
+Each asset here is one of the 30 characteristic-weighted portfolio return series, rather than an individual bond.
+
+
+\begin{block}{Interpretation}
+Our portfolios have high return fit, but a larger relative pricing error. Similar or higher R$^2$ does not establish better pricing performance or identical replication.
+\end{block}
+
+\source{Paper Table IV; same saved fits with article-formula aggregation}
+\end{frame}
+
+\begin{frame}{Total R$^2$ across the two evaluation units}
+\footnotesize
+
+\begin{center}\begin{tikzpicture}[x=0.075cm,y=0.85cm]
+\foreach \y/\lab/\v/\col in {4/Individual bonds: paper/50.7/DeepBlue,3/Individual bonds: ours/47.836/blue!45,2/Managed portfolios: paper/98.5/DeepBlue,1/Managed portfolios: ours/99.073/blue!45}{\node[anchor=east,font=\small] at (-2,\y) {\lab};\fill[\col] (0,\y-0.22) rectangle (\v,\y+0.22);\node[anchor=west,font=\small] at (\v+1,\y) {\v\%};}
+\node[anchor=north,font=\small] at (0,0.4) {0\%};\node[anchor=north,font=\small] at (100,0.4) {100\%};\end{tikzpicture}\end{center}
+The portfolio series average across many bonds and diversify bond-specific noise. High portfolio fit does not imply equally high fit for each individual bond.
+
+
+\source{Paper Table IV; saved main-run fit}
+\end{frame}
+
+\begin{frame}{Return fit is different from return forecasting}
+\footnotesize
+
+\begin{block}{Reported fit}
+For a test month, previously estimated Gamma determines exposures. Fitting that month's factors to realized returns gives individual-bond Total R$^2$ of 47.84\%.
+\end{block}
+
+\begin{block}{Forecast diagnostic}
+Replace the unknown test-month factors with their historical average. With only past information, our individual-bond forecast R$^2$ is -0.073\%.
+\end{block}
+The 99.07\% managed-portfolio figure concerns reconstructed common return variation. It does not mean 99\% prediction accuracy or a verified trading strategy.
+
+
+\source{Main-run fit and supplemental forecast metrics}
+\end{frame}
+
+\begin{frame}{Other models used for comparison}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYY@{}}
+\toprule
+Model & Meaning & Current project status \\
+\midrule
+Bond-market factor & One observed return series: the equal-weight return of bonds in the sample. & Completed on a common test sample. \\
+Equity Fama--French five-factor model & Market, size, value, profitability and investment stock factors. & Completed using an official current data vintage. \\
+Bai--Bali--Wen bond-factor model & Bond market, downside-risk, credit-risk and liquidity factors. & Original-vintage factors are not yet available. \\
+Other paper exercises & Size--maturity and industry portfolios, statistical tests and investment-cost analysis. & The complete set of exhibits has not been reproduced. \\
+\bottomrule
+\end{tabularx}}
+Our common-sample Total R$^2$: \textbf{bond market 25.85\%}, \textbf{equity five factors -4.52\%}, \textbf{IPCA 36.09\%}. All use 277,255 test observations, September 2005--December 2019. This is a smaller sample than the headline run.
+
+
+\source{Paper §IV; project common-sample benchmark audit}
+\end{frame}
+
+\begin{frame}{Replication status}
+\footnotesize
+
+\begin{itemize}
+\item \textbf{Implemented:} five-factor IPCA, expanding training, 29 provider predictors, individual-bond and characteristic-portfolio fit, and selected observed-factor comparisons.
+\item \textbf{Known data differences:} TRACE-based return target, vendor analytics, upstream missing-value filling, later sample start and several feature definitions.
+\item \textbf{Still to establish:} raw feature equivalence, the original ICE return experiment and the remaining paper exhibits.
+\end{itemize}
+
+\begin{block}{Conclusion}
+The project reproduces the main modeling approach on an alternative dataset. Pooled return fit is broadly comparable, but the full experiment and all reported results are not identical.
+\end{block}
+
+\source{Project audits; Paper Table IV and benchmark sections}
+\end{frame}
+
+\begin{frame}{Appendix: all four metrics}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYY@{}}
+\toprule
+Evaluation unit / metric & Paper & Our article-rule calculation \\
+\midrule
+Individual bonds: Total R$^2$ & 50.7\% & 47.836\% \\
+Individual bonds: time-series R$^2$ & 44.6\% & 35.709\% \\
+Individual bonds: cross-sectional R$^2$ & 34.0\% & 29.419\% \\
+Individual bonds: relative pricing error & 63.4\% & 64.129\% \\
+Managed portfolios: Total R$^2$ & 98.5\% & 99.073\% \\
+Managed portfolios: time-series R$^2$ & 79.0\% & 87.642\% \\
+Managed portfolios: cross-sectional R$^2$ & 93.6\% & 96.127\% \\
+Managed portfolios: relative pricing error & 1.8\% & 4.957\% \\
+\bottomrule
+\end{tabularx}}
+Individual = each bond. Managed = 30 characteristic-weighted portfolio return series. Higher R$^2$ is better. Lower relative pricing error is better. Same statistical aggregation does not make the underlying experiments identical.
+
+
+\source{Paper Table IV; same saved fits with article-formula aggregation}
+\end{frame}
+
+\begin{frame}{Appendix: why calculation rules change the numbers}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYY@{}}
+\toprule
+Individual-bond metric & Article rules & Public author-code rules \\
+\midrule
+Total R$^2$ & 47.836\% & 47.836\% \\
+Time-series R$^2$ & 35.709\% & 40.750\% \\
+Cross-sectional R$^2$ & 29.419\% & 30.919\% \\
+Relative pricing error & 64.129\% & 43.426\% \\
+\bottomrule
+\end{tabularx}}
+
+\begin{itemize}
+\item These columns use the same saved fitted returns. The model has not improved between columns.
+\item Article-rule cross-sectional fit gives months equal weight. Public code weights them by observation counts.
+\item Public code restricts asset summaries to more than 36 test observations and weights pricing errors by observation counts. The article-rule calculation does not apply that filter.
+\end{itemize}
+
+\source{paper\_config.py; paper\_metrics; same-fit aggregation audit}
+\end{frame}
+
+\begin{frame}{Appendix: local TRACE cleaning}
+\footnotesize
+
+\begin{itemize}
+\item Combine 189,656,339 input rows from local TRACE files, including overlaps. Normalize original-trade, cancellation, correction and reversal messages.
+\item Match messages using trade identifiers, relevant dates and transaction details. Remove superseded records and deduplicate overlapping exports.
+\item Keep capped-volume indicators. Isolate ambiguous correction chains by bond-day instead of guessing a nearby transaction.
+\item Retain 169,176,590 trade rows. The audit records 277,428 quarantined bond-days, plus overlapping branch-chain flags.
+\end{itemize}
+
+\begin{block}{Relation to the main estimates}
+This local cleaner supports the separate reconstruction / diagnostic branch. The headline result imports the published OSBAP panel and inherits its upstream transaction processing.
+\end{block}
+
+\source{Local repair\_v2 audit and repair\_trace.py}
+\end{frame}
+
+\begin{frame}{Appendix: article and public code differences}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YY@{}}
+\toprule
+Issue & Evidence and treatment \\
+\midrule
+Where the code came from & Original author MATLAB package: Seth Pruitt's research page and Dropbox. The OSBAP TRACE pipeline is a separate GitHub project. \\
+Spread screen & Article: 50--2,000 basis points. Author public-data preprocessing: 20--2,000. Our main run follows the latter. \\
+Scaling convention & Author code includes a normalization equivalent to 4.25 when spread is a decimal. The article's displayed formula does not fully spell out this convention. \\
+Rank / missing values & The paper ranks available characteristics. Provider filling and its ranking universe differ. Some author-code rank / sign conventions also differ. \\
+Demonstration inputs & The author package deliberately zeroes its example empirical input. That file cannot reproduce the empirical tables. \\
+\bottomrule
+\end{tabularx}}
+
+\source{Original author source package; Paper §II / Eq. (10); provider methods}
+\end{frame}
+
+\begin{frame}{Appendix: sources}
+\footnotesize
+
+\begin{itemize}
+\item \href{https://doi.org/10.1111/jofi.13233}{Kelly, Palhares and Pruitt (2023), Modeling Corporate Bond Returns}: data, equations, Appendix A and Tables IV--V.
+\item \href{https://sethpruitt.net/research.html}{Seth Pruitt research page}: original MATLAB replication package.
+\item \href{https://www.cesarerobotti.com/wp-content/uploads/2024/10/DNR_Bond_Anomalies.pdf}{Dickerson, Nozawa and Robotti, October 2024 paper}: provider processing and feature definitions, Section 2.1 and Table A.5.
+\item \href{https://openbondassetpricing.com/machine-learning-data/}{Open Source Bond Asset Pricing machine-learning data} and its \href{https://github.com/Alexander-M-Dickerson/trace-data-pipeline}{TRACE pipeline}.
+\item \href{implementation_check.md}{Project implementation audit} and \href{ml_osbap_update.md}{main-run evidence}.
+\end{itemize}
+
+\end{frame}
+\end{document}

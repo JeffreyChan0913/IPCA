@@ -3,232 +3,232 @@
     "number": 1,
     "feature": "Bond age",
     "field": "1_age",
-    "paper": "Years since issuance.",
-    "ours": "Provider age divided by tenor.",
-    "strict": "No: tenor normalization"
+    "paper": "Years since the bond was issued.",
+    "ours": "Years since issuance divided by the bond’s original life.",
+    "strict": "Different: a 5-year-old 10-year bond becomes 0.5, rather than 5."
   },
   {
     "number": 2,
     "feature": "Coupon",
     "field": "2_coupon",
-    "paper": "Contractual coupon rate.",
-    "ours": "Imported annualized coupon score.",
-    "strict": "Unverified: raw values"
+    "paper": "The contractual annual coupon rate.",
+    "ours": "The provider’s coupon score.",
+    "strict": "Same type of input. We have its rank, so cannot compare the original coupon values."
   },
   {
     "number": 3,
     "feature": "Face value",
     "field": "3_faceval",
-    "paper": "Bond face amount.",
-    "ours": "Imported face-value score.",
-    "strict": "Unverified: units / vintage"
+    "paper": "The amount outstanding for the bond issue.",
+    "ours": "The provider’s issue-size score.",
+    "strict": "Same type of input. Original amounts and historical updates are unavailable for comparison."
   },
   {
     "number": 4,
     "feature": "Book-to-price",
     "field": "4_book_prc",
-    "paper": "(Shareholder equity + preferred stock) / market equity.",
-    "ours": "Imported accounting / equity score.",
-    "strict": "Unverified: raw recipe"
+    "paper": "Book equity plus preferred stock, divided by equity market value.",
+    "ours": "The provider’s book-to-price score.",
+    "strict": "The concept matches. Original accounting inputs and release dates have not been matched."
   },
   {
     "number": 5,
-    "feature": "Debt / EBITDA",
+    "feature": "Debt / earnings before interest, taxes, depreciation and amortization (EBITDA)",
     "field": "5_debt_ebitda",
     "paper": "Total debt divided by EBITDA.",
-    "ours": "Provider quarterly debt / (sales \u2212 COGS \u2212 SG&A).",
-    "strict": "Unverified: timing / recipe"
+    "ours": "Quarterly debt divided by sales minus cost of goods sold and selling, general and administrative expenses.",
+    "strict": "Exact accounting inputs and release dates have not been matched."
   },
   {
     "number": 6,
     "feature": "Duration",
     "field": "6_duration",
-    "paper": "Spread sensitivity of the bond price.",
-    "ours": "Imported ICE-derived spread-duration score; separate OSBAP modified duration for scaling.",
-    "strict": "Unverified: vendor / scaling"
+    "paper": "Price sensitivity to a change in the credit spread.",
+    "ours": "The provider’s ICE-derived spread-duration score.",
+    "strict": "The predictor has the same concept. Our separate return-scaling input is modified duration."
   },
   {
     "number": 7,
     "feature": "Equity momentum",
     "field": "ret_6_1",
-    "paper": "Equity return over months 6\u20132.",
-    "ours": "Imported six-month score excluding recent month.",
-    "strict": "Unverified: aggregation"
+    "paper": "Issuer stock return over months 6 to 2 before formation.",
+    "ours": "Provider six-month momentum excluding the latest month.",
+    "strict": "The intended period is similar. Exact compounding and source returns have not been checked."
   },
   {
     "number": 8,
     "feature": "Earnings-to-price",
     "field": "8_ni_me",
-    "paper": "Net income / equity market capitalization.",
-    "ours": "Imported net-income / market-equity score.",
-    "strict": "Unverified: reporting lag"
+    "paper": "Net income divided by equity market value.",
+    "ours": "The provider’s earnings-to-price score.",
+    "strict": "Original earnings, equity values and publication dates have not been matched."
   },
   {
     "number": 9,
-    "feature": "Equity market cap",
+    "feature": "Equity market capitalization",
     "field": "9_me",
-    "paper": "Issuer equity market capitalization.",
-    "ours": "Imported market-equity score.",
-    "strict": "Unverified: original universe"
+    "paper": "Market value of the issuer’s equity.",
+    "ours": "The provider’s equity-size score.",
+    "strict": "The concept matches. We cannot compare its original values and eligible stock universe."
   },
   {
     "number": 10,
     "feature": "Equity volatility",
     "field": "10_eqtyvol",
-    "paper": "Volatility of issuer equity returns.",
-    "ours": "Provider 180-day window; author WRDS preprocessing maps rvol21d.",
-    "strict": "Unverified: window alignment"
+    "paper": "Volatility of issuer stock returns.",
+    "ours": "Provider uses a 180-day window. The authors’ alternate public-data code maps a 21-day input.",
+    "strict": "The article’s definition does not resolve this window difference. Exact alignment is not established."
   },
   {
     "number": 11,
     "feature": "Firm total debt",
     "field": "11_totaldebt",
-    "paper": "Long-term plus short-term issuer debt.",
-    "ours": "Imported total-debt score.",
-    "strict": "Unverified: accounting vintage"
+    "paper": "Issuer long-term debt plus short-term debt.",
+    "ours": "The provider’s total-debt score.",
+    "strict": "The concept matches. Accounting vintages and release dates have not been matched."
   },
   {
     "number": 12,
     "feature": "Bond momentum",
     "field": "12_mom6",
-    "paper": "Bond momentum over months 6\u20132.",
-    "ours": "Provider six-month return sum excluding recent month.",
-    "strict": "Unverified: return definition"
+    "paper": "Bond return over months 6 to 2 before formation.",
+    "ours": "Provider sums six-month returns excluding the latest month.",
+    "strict": "Exact return type and aggregation have not been matched."
   },
   {
     "number": 13,
     "feature": "Industry momentum",
     "field": "13_mom6ind",
-    "paper": "Industry-adjusted bond momentum over months 6\u20132.",
-    "ours": "FF17 industry-portfolio momentum.",
-    "strict": "No: industry portfolio"
+    "paper": "Bond momentum after adjusting for its industry.",
+    "ours": "Momentum of the Fama–French 17-industry portfolio.",
+    "strict": "Different: industry portfolio momentum is not the bond’s industry-adjusted momentum."
   },
   {
     "number": 14,
-    "feature": "Momentum \u00d7 rating",
+    "feature": "Momentum × rating",
     "field": "14_mom6xrtg",
-    "paper": "Bond momentum interacted with numerical rating.",
-    "ours": "Imported momentum \u00d7 rating score.",
-    "strict": "Unverified: inputs"
+    "paper": "Bond momentum multiplied by numerical credit rating.",
+    "ours": "The provider’s momentum-by-rating score.",
+    "strict": "The interaction matches in name. Its underlying momentum and rating histories have not been matched."
   },
   {
     "number": 15,
     "feature": "Book leverage",
     "field": "15_book_lev",
-    "paper": "(Equity + debt + minority \u2212 cash \u2212 inventory) / (equity \u2212 preferred).",
-    "ours": "Provider quarterly accounting leverage.",
-    "strict": "Unverified: recipe / lag"
+    "paper": "(Book equity + debt + minority interest − cash − inventory) / (book equity − preferred stock).",
+    "ours": "The provider’s quarterly accounting leverage score.",
+    "strict": "Original accounting components and release dates have not been matched."
   },
   {
     "number": 16,
     "feature": "Market leverage",
     "field": "16_mkt_lev",
-    "paper": "(Market equity + debt + minority + preferred \u2212 cash \u2212 inventory) / market equity.",
-    "ours": "Imported market leverage score.",
-    "strict": "Unverified: recipe / lag"
+    "paper": "(Equity market value + debt + minority interest + preferred stock − cash − inventory) / equity market value.",
+    "ours": "The provider’s market leverage score.",
+    "strict": "Original debt, minority interest, preferred stock, cash and inventory have not been matched."
   },
   {
     "number": 17,
     "feature": "Turnover volatility",
     "field": "17_turnvol",
-    "paper": "Quarterly standard deviation of sales / assets.",
-    "ours": "Imported turnover-volatility score.",
-    "strict": "Unverified: history / timing"
+    "paper": "Variation over time in quarterly sales divided by assets.",
+    "ours": "The provider’s turnover-volatility score.",
+    "strict": "The concept matches. The precise history and minimum-observation rule have not been matched."
   },
   {
     "number": 18,
-    "feature": "Spread",
+    "feature": "Credit spread",
     "field": "18_spread",
-    "paper": "Option-adjusted spread (OAS).",
-    "ours": "Imported ICE-derived OAS score; raw OSBAP credit spread for scaling.",
-    "strict": "Unverified: vendor / scaling"
+    "paper": "Option-adjusted spread (OAS): yield compensation after adjusting for embedded options.",
+    "ours": "Provider ICE-derived spread score. Return scaling separately uses OSBAP credit spread.",
+    "strict": "Ranked predictor and raw scaling input are different objects. Original OAS values are unavailable."
   },
   {
     "number": 19,
     "feature": "Operating leverage",
     "field": "19_oper_lvg",
-    "paper": "(Sales \u2212 EBITDA) / EBITDA.",
-    "ours": "Imported operating-leverage score.",
-    "strict": "Unverified: recipe / lag"
+    "paper": "Sales minus EBITDA, divided by EBITDA.",
+    "ours": "The provider’s operating-leverage score.",
+    "strict": "The concept matches. Exact accounting fields and availability dates have not been matched."
   },
   {
     "number": 20,
     "feature": "Profitability",
     "field": "20_gp_at",
-    "paper": "Nonfinancial: (sales \u2212 COGS) / assets; separate financial-firm definition.",
-    "ours": "Provider gross profitability (REVTQ \u2212 COGSQ) / ATQ.",
-    "strict": "Unverified: financial branch"
+    "paper": "Nonfinancial: gross profit / assets. Financial: (sales − expenses + depreciation) / (equity − preferred stock).",
+    "ours": "Provider quarterly revenue minus cost of goods sold, divided by assets.",
+    "strict": "The provider description does not establish whether it applies the paper’s financial-firm formula."
   },
   {
     "number": 21,
     "feature": "Profitability change",
     "field": "21_chg_gp_at",
     "paper": "Five-year change in profitability.",
-    "ours": "Imported five-year change score.",
-    "strict": "Unverified: availability lag"
+    "ours": "The provider’s five-year profitability-change score.",
+    "strict": "The intended horizon matches. Underlying profitability and publication timing remain unmatched."
   },
   {
     "number": 22,
-    "feature": "Rating",
+    "feature": "Credit rating",
     "field": "22_rating",
-    "paper": "Numerical credit rating: 1 = AAA, 22 = default.",
-    "ours": "Imported rating score; raw RATING_NUM spans 1\u201322.",
-    "strict": "Unverified: vendor history"
+    "paper": "A numerical credit rating from 1 (AAA) to 22 (default).",
+    "ours": "Provider rating score and a raw numerical field spanning 1–22.",
+    "strict": "The scale matches. The exact historical vendor ratings have not been compared."
   },
   {
     "number": 23,
     "feature": "Distance to default",
     "field": "23_D2D",
-    "paper": "Distance-to-default measure; paper cites Shumway (2001).",
-    "ours": "Provider cites Bharath\u2013Shumway (2008).",
-    "strict": "Unverified: exact raw recipe"
+    "paper": "A structural measure of how far the firm is from default. The article cites Shumway (2001).",
+    "ours": "Provider cites Bharath and Shumway (2008).",
+    "strict": "The citation differs. Without the raw calculation, we cannot establish whether the formulas match."
   },
   {
     "number": 24,
     "feature": "Bond skewness",
     "field": "24_skew",
-    "paper": "Skewness of past 60 monthly bond returns.",
-    "ours": "Provider 60-month window, min 12, expanding early history.",
-    "strict": "Unverified: history / returns"
+    "paper": "Asymmetry of the past 60 monthly bond returns.",
+    "ours": "Provider uses up to 60 months, starting with at least 12 observations.",
+    "strict": "Early histories can be shorter. The original return history and missing-data rule have not been matched."
   },
   {
     "number": 25,
     "feature": "Spread momentum",
     "field": "25_mom6mspread",
     "paper": "Log spread six months ago minus current log spread.",
-    "ours": "Imported six-month spread-momentum score.",
-    "strict": "Unverified: endpoints"
+    "ours": "The provider’s six-month spread-momentum score.",
+    "strict": "The concept matches. Original spread values and endpoints have not been compared."
   },
   {
     "number": 26,
-    "feature": "Spread / default risk",
+    "feature": "Spread relative to default risk",
     "field": "26_spr_to_d2d",
-    "paper": "OAS / [1 \u2212 \u03a6(distance to default)].",
-    "ours": "Imported spread-to-default-risk score.",
-    "strict": "Unverified: raw inputs"
+    "paper": "Spread divided by estimated default probability from distance to default.",
+    "ours": "The provider’s spread-to-default-risk score.",
+    "strict": "The concept matches. Its original spread and default-probability calculations have not been compared."
   },
   {
     "number": 27,
     "feature": "Bond volatility",
     "field": "27_volatility",
-    "paper": "Standard deviation over past 24 monthly returns.",
-    "ours": "Provider 36-month window; min 12, expanding early history.",
-    "strict": "No: 36 vs 24 months"
+    "paper": "Standard deviation of the past 24 monthly bond returns.",
+    "ours": "Provider uses up to 36 months, starting with at least 12 observations.",
+    "strict": "Different: 36 months instead of 24, with a shorter initial-history rule."
   },
   {
     "number": 28,
-    "feature": "Value at risk",
+    "feature": "Value at Risk (VaR)",
     "field": "28_VaR",
-    "paper": "Second-lowest credit excess return in 36 months; at least 24 observations.",
-    "ours": "Provider historical 95% VaR of TOTAL returns; min 12, expanding to 36.",
-    "strict": "No: returns / tail / history"
+    "paper": "Second-lowest credit excess return in 36 months, requiring at least 24 observations.",
+    "ours": "Provider historical 95% VaR of total returns, starting with at least 12 observations.",
+    "strict": "Different return type, tail calculation and minimum history."
   },
   {
     "number": 29,
-    "feature": "VIX beta",
+    "feature": "Volatility Index (VIX) beta",
     "field": "29_vixbeta",
-    "paper": "Sum of current and lagged VIX-level coefficients; 60 months; equity, DEF and TERM controls.",
-    "ours": "Provider documents differenced VIX and lag, min 12 with expanding history.",
-    "strict": "No: transformation / history"
+    "paper": "Sensitivity to current and lagged VIX levels over 60 months, with equity and bond-factor controls.",
+    "ours": "Provider documents changes in VIX and its lag, starting with at least 12 observations.",
+    "strict": "Different: changes rather than levels, and shorter initial histories."
   }
 ]

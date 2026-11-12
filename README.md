@@ -1,12 +1,12 @@
 ## Research presentation (English)
 
-Open the [20-minute HTML replication report](docs/replication_report.html) in a browser. It includes the full workflow, IPCA / ALS, cleaning and limitations, all 29 feature definitions, article-versus-code differences, and performance / benchmark comparisons. Select **Presentation view**, use arrow keys, and press **N** for English speaker notes. The 20 core sections total 20 minutes; three appendices support questions. Use **Print / PDF** for a portable copy.
+Open the [HTML replication presentation](docs/replication_report.html). The [PDF](docs/replication_report.pdf) uses the Madrid / dolphin Beamer template from the supplied Phase 1 deck. The [editable LaTeX source](docs/replication_report.tex) is included.
 
-- [Printable report PDF](docs/replication_report.pdf)
-- [29-feature comparison table](docs/feature_comparison.md) and [structured definitions](docs/feature_comparison.json)
-- [Older methods-only deck](docs/methods_deck.html), also with English notes
+The presentation covers the overview and result, original data, our data, feature construction differences, Instrumented Principal Component Analysis, chronological training and testing, defined evaluation metrics, and comparisons. It defines individual bonds and characteristic-managed portfolios before reporting their performance. Thirty-one main slides are followed by five reference slides.
 
-Build documentation with the existing environment: `python docs/build_replication_report.py` and `python docs/build_methods_deck.py`. No model estimation or downloads occur during these builds. The report uses saved empirical audits; it does not claim a new run or exact ICE replication. Current tracked content is English; historical commits are preserved.
+In HTML, select **Presentation / reading view**, navigate with arrow keys, and press **N** for English speaker notes. The [feature comparison](docs/feature_comparison.md) explains concrete differences and missing evidence instead of using unexplained status labels.
+
+Rebuild using the existing environment: `python docs/build_replication_report.py`. Compile the generated LaTeX file twice with `pdflatex` for the PDF. Documentation builds do not run empirical estimation or download inputs. The [older methods-only deck](docs/methods_deck.html) remains available.
 
 # Kelly–Palhares–Pruitt corporate bond IPCA: local TRACE research pipeline
 

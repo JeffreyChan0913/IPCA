@@ -12,7 +12,7 @@ Audit date: 5 November 2026. The checks follow `1596d92`; raw inputs, prior fits
 
 ## Documentation update: 12 November 2026
 
-The unchanged empirical model code passed a fresh **50-test** unittest run. The new English report was checked in desktop and mobile browser views, including keyboard navigation and notes; all 23 presentation pages fit without content overflow. The 23-page PDF was rendered and inspected. Definitions were expanded by comparing the provider paper with KPP Appendix A. No new empirical model estimation was performed.
+The unchanged empirical model code passed a fresh **50-test** unittest run. The initial English report version was checked in desktop and mobile browser views, including keyboard navigation and notes; all 23 pages in that initial presentation version fit without content overflow. That initial 23-page PDF was rendered and inspected. Definitions were expanded by comparing the provider paper with KPP Appendix A. No new empirical model estimation was performed.
 
 ## Numerical validation
 
