@@ -78,10 +78,10 @@ def errors_chart():
 
 add('Modeling Corporate Bond Returns', '''<p class="authors">Bryan Kelly · Diogo Palhares · Seth Pruitt<br>The Journal of Finance, 2023</p><p class="hero-sub">Data, characteristics, IPCA and model evaluation</p><p class="presenter">Jeffrey Chan<br>AMS 520 · Methods presentation · November 2026</p>''',
     'Methods only. Empirical findings are intentionally deferred.',
-    '沿用之前 AMS 520 deck 嘅內容順序。今次只講研究設計同方法，唔展示論文或我哋嘅 performance 數字。', 'cover')
+    'Introduce the original paper and the scope of this methods-only deck. Results are in the separate replication report.', 'cover')
 
 add('Research questions', '''<div class="numbered"><p><span>01</span>How can a small set of common risks describe thousands of corporate bonds?</p><p><span>02</span>Can bond and issuer characteristics update risk exposures each month?</p><p><span>03</span>How should we assess return fit, pricing errors and investment performance?</p><p><span>04</span>How do systematic bond risks relate to equity risks?</p></div>''',
-    'KPP, Introduction and Sections I, IV', '主線係用 characteristics 幫手估 time-varying beta，同時估 latent factors。研究唔止預測下一個月升跌。')
+    'KPP, Introduction and Sections I, IV', 'Characteristics update time-varying betas while the model jointly estimates latent factors. The objective goes beyond predicting the sign of returns.')
 
 add('Data sources and the observation unit', table(['Input','Paper design','Role'],[
     ['Corporate bonds','ICE BofA H0A0 high yield and C0A0 investment grade constituents','Returns, spread duration, OAS and bond attributes'],
@@ -90,20 +90,20 @@ add('Data sources and the observation unit', table(['Input','Paper design','Role
     ['One observation','One bond in one calendar month','Lagged characteristics paired with the next return']
     ])+'<p class="callout">TRACE / OSBAP provides an alternative-data replication route. Its sample and analytics differ from the original ICE panel.</p><p class="caption">Table IV calendar: January 1999–December 2020. Our local issuer inputs come from CRSP and Compustat via WRDS.</p>',
     'KPP, Section II and Appendix A. Authors’ JF2_pubdata.m',
-    'H0A0 同 C0A0 係指數成分債券籃子，唔係拎兩條 index return 去做 PCA。主論文用 ICE。公開作者 code 另有 WRDS/TRACE 路線。')
+    'H0A0 and C0A0 are bond constituent universes, not two index-return series used as PCA inputs. Distinguish the original ICE sample from the public-data route.')
 
 add('Monthly return construction', '''<div class="equation">Credit excess return = bond total return − Treasury hedge return</div><div class="columns"><div><h3>Total return</h3><p>Price change plus cash distributions, with consistent dirty prices and coupon timing.</p><h3>Interest-rate hedge</h3><p>ICE uses a Treasury portfolio designed to offset the bond’s response to the risk-free curve.</p></div><div><h3>What needs care</h3><p>Coupon accrual, call features and curve exposure affect the measured return.</p><p>A Treasury yield change is an input to an approximation. It is not an observed holding-period return.</p></div></div>''',
-    'KPP, Section II.A', '要分 total return、扣 risk-free rate 嘅 excess return，同扣 Treasury hedge 嘅 credit excess return。本文主目標係第三樣。')
+    'KPP, Section II.A', 'Distinguish total return, excess over the Treasury bill, and credit excess over a Treasury hedge. They are different outcomes.')
 
 add('Duration-times-spread scaling', '''<div class="equation">r<sub>i,t+1</sub> = r̃<sub>i,t+1</sub> / max(DtS<sub>i,t</sub>, 0.25)</div><div class="columns chart-columns"><div>'''+dts_chart()+'''<p class="caption">Schematic transformation, not a market-data plot</p></div><div><h3>Purpose</h3><p>Reduce the influence of bonds with very high ex ante risk in a squared-error objective.</p><h3>Timing</h3><p>Use duration and spread available at formation month t.</p><p class="small">The article and public MATLAB code use different documented DtS conventions. The appendix distinguishes them.</p></div></div>''',
-    'KPP, Eq. (10). Authors’ JF2_pubdata.m and JF2_scaling_choices.m', '唔係將 returns 任意 normalize。分母用形成時點嘅 duration 同 spread，並設 floor。公開 MATLAB 仲有 annual volatility conversion，後面獨立解釋。')
+    'KPP, Eq. (10). Authors’ JF2_pubdata.m and JF2_scaling_choices.m', 'Compute duration-times-spread from raw formation-date analytics before ranking. The public MATLAB preprocessing includes an additional normalization.')
 
 add('Bond characteristics', table(['Characteristic','Economic measurement'],[
     ['Bond age','Years since issuance'],['Coupon','Contractual coupon rate'],['Face value','Outstanding issue amount'],
     ['Duration','Spread sensitivity from the vendor’s pricing model'],['Spread','Option-adjusted spread (OAS)'],
     ['Rating','Numerical credit quality, 1–22'],['Spread-to-D2D','OAS / [1 − Φ(distance-to-default)]']
     ])+'<p class="callout">Seven of the 29 characteristics. All enter as formation-date information.</p>',
-    'KPP, Appendix A and Table AI', 'Spread duration 同普通 modified duration 可能唔同。公開 rating 只有 IG/HY band 嘅話，唔可以當作完整 1–22 rating。')
+    'KPP, Appendix A and Table AI', 'Spread duration and modified duration differ. Broad investment-grade and high-yield categories do not substitute for the numerical 1–22 rating scale.')
 
 add('Issuer characteristics', table(['Characteristic','Definition or input'],[
     ['Book-to-price','Shareholders’ equity plus preferred stock / equity market cap'],
@@ -116,7 +116,7 @@ add('Issuer characteristics', table(['Characteristic','Definition or input'],[
     ['Distance-to-default','Default-distance measure referenced to Shumway (2001)']
     ],'compact')+'<p class="caption">Eleven characteristics, counting each item separated by “/” individually. See Appendix A for accounting conventions.</p>',
     'KPP, Appendix A. Authors’ JF2_pubdata.m characteristic map',
-    '呢頁 11 個，與上一頁 7 個、下一頁 11 個合共 29。財務數據要用當時已公開嘅版本同 availability date，唔可以直接以 fiscal year-end 當公開日期。')
+    'The characteristic groups contain 7, 11 and 11 variables, totaling 29. Use financial-statement availability dates rather than fiscal year ends.')
 
 add('Momentum and risk characteristics', table(['Characteristic','Window or construction'],[
     ['Equity momentum / bond momentum','6–2 return momentum'],
@@ -128,17 +128,17 @@ add('Momentum and risk characteristics', table(['Characteristic','Window or cons
     ['VIX beta','Current + lagged VIX slopes in a 60-month factor regression']
     ],'compact')+'<p class="caption">Eleven characteristics. VIX regression controls include Mkt−RF, SMB, HML, DEF and TERM.</p>',
     'KPP, Appendix A and Table AI',
-    '6–2 momentum 需要明確排除最近月份。VIX beta 唔係 VIX level，係多元 regression 兩個 VIX coefficients 嘅和。Equity volatility 嘅來源計法要同所選作者／供應商版本核實，唔喺呢度猜一個 exact window。')
+    'Momentum skips the most recent month. VIX beta is a regression exposure, not the VIX observation itself. Check return windows and provider definitions.')
 
 add('Monthly characteristic scores', '''<div class="columns chart-columns"><div>'''+rank_chart()+'''<p class="caption">Illustrative values for five bonds, with no ties</p></div><div><h3>Common scale</h3><p>Rank each characteristic across bonds within the same month.</p><p>Map ranks to roughly −0.5 through +0.5. Keep a separate constant equal to one.</p><h3>Why rank?</h3><p>Compare unlike units and limit the effect of extreme raw measurements.</p><p class="small">Tie handling follows the chosen article or author-code profile.</p></div></div>''',
-    'KPP, Section II.B. Authors’ JF2_pubdata.m', '每一個 characteristic 各自排，唔係將所有特徵混埋排。圖係教學數字。原始 DtS 先用 raw duration/spread 計，唔可以用 ranked scores 相乘。')
+    'KPP, Section II.B. Authors’ JF2_pubdata.m', 'Rank each characteristic within a month. The plot is synthetic. Compute raw duration-times-spread before transforming characteristics.')
 
 add('PCA, IPCA and observable-factor models', table(['Model','Factors','Bond exposures','Information used'],[
     ['Basic PCA','Latent','One free loading vector per bond','Return covariance'],
     ['IPCA','Latent','β<sub>i,t</sub> = Γ′z<sub>i,t</sub>','Returns and current characteristics'],
     ['Observable-factor regression','Specified market or portfolio returns','Rolling time-series estimates','Returns and chosen factor series']
     ])+'<p class="callout">IPCA shares one characteristic-to-beta mapping across bonds. Monthly characteristics make exposures change over time.</p>',
-    'KPP, Section I.A–B', 'Basic PCA 係概念比較，唔好誤講我哋已經跑咗一套 PCA benchmark table。IPCA latent factors 並非事前命名嘅五個經濟因子。')
+    'KPP, Section I.A–B', 'PCA is a conceptual comparison here, not a completed empirical benchmark. Latent factors need not have predefined economic names.')
 
 add('The IPCA equation and dimensions', '''<div class="equation large">r<sub>i,t+1</sub> = z′<sub>i,t</sub> Γ f<sub>t+1</sub> + ε<sub>i,t+1</sub></div>'''+table(['Object','Dimension','Meaning'],[
     ['z<sub>i,t</sub>','30 × 1','29 ranked characteristics and a constant'],
@@ -147,16 +147,16 @@ add('The IPCA equation and dimensions', '''<div class="equation large">r<sub>i,t
     ['f<sub>t+1</sub>','5 × 1','Common latent factor returns in the next month'],
     ['r<sub>i,t+1</sub>','Scalar','Scaled credit excess return']
     ])+'<p class="caption">Baseline restriction: conditional alpha equals zero.</p>',
-    'KPP, Eq. (1)', 'Constant characteristic 容許 common exposure component，唔代表加入每隻 bond 嘅 regression intercept。zero alpha 同有 constant instrument 冇矛盾。')
+    'KPP, Eq. (1)', 'A constant instrument permits common factor exposure. It does not automatically add an unrestricted pricing-error intercept.')
 
 add('How characteristics change beta', '''<div class="columns chart-columns"><div>'''+beta_chart()+'''<p class="caption">Synthetic exposure paths for explanation only</p></div><div><div class="equation small-eq">β<sub>i,t</sub> = Γ′z<sub>i,t</sub></div><p>One shared Γ converts each bond’s characteristics into its exposures.</p><p>As a bond ages, its spread changes or issuer leverage moves, its beta can change.</p><p>Two bonds share the same factor realization but receive different fitted returns.</p></div></div>''',
-    'KPP, Section I.A', 'Gamma 係 training window 估出嚟嘅 shared mapping。即使月內用同一 Gamma，兩隻 bond 嘅 z 唔同就有唔同 beta。圖唔係估計結果。')
+    'KPP, Section I.A', 'Gamma is shared across bonds. Monthly characteristics transform that shared mapping into different bond betas. The plot is synthetic.')
 
 add('Alternating least squares', '''<div class="equation">min<sub>Γ,{f}</sub> ∑<sub>i,t</sub> (r<sub>i,t+1</sub> − z′<sub>i,t</sub>Γf<sub>t+1</sub>)²</div><div class="steps"><div><b>1</b><h3>Initialize</h3><p>Start from a low-rank representation of characteristic-managed returns.</p></div><div><b>2</b><h3>Update factors</h3><p>Hold Γ fixed. Regress each month’s returns on current betas.</p></div><div><b>3</b><h3>Update Γ</h3><p>Hold factors fixed. Pool observations to estimate the shared mapping.</p></div><div><b>4</b><h3>Normalize and repeat</h3><p>Fix factor rotation and signs. Continue until parameters converge.</p></div></div><p class="caption">Sufficient statistics Z′Z and Z′r avoid repeatedly loading all trade-level observations.</p>''',
-    'KPP, Eqs. (2)–(4). Authors’ num_IPCA_estimate_ALS.m', 'ALS 每一步都係 least squares，但聯合問題唔係一次 PCA 就算完。Normalization 令 Gamma columns orthonormal、factor second moment diagonal，均值非負。')
+    'KPP, Eqs. (2)–(4). Authors’ num_IPCA_estimate_ALS.m', 'ALS alternates least-squares updates. Normalize Gamma to be orthonormal and rotate factors to a diagonal second moment with positive means.')
 
 add('Out-of-sample estimation', '<div style="height:340px">'+timing_chart().replace('<svg ', '<svg style="height:330px" ')+'''</div><div class="columns"><div><h3>Initial window</h3><p>Use 36 sample months before the first test month.</p></div><div><h3>Monthly update</h3><p>Estimate Γ from past data, form current betas and evaluate the next month.</p></div></div><p class="caption">The first full-calendar Table IV test month is January 2002 under its January 1999 start convention.</p>''',
-    'KPP, Table IV. Authors’ Table_4.m', '圖只係時間安排，唔係每個方塊代表固定 observations。作者公開 TRACE profile 只保留可用月份，唔能夠靠插值製造 1999–2002 嘅 trading history。')
+    'KPP, Table IV. Authors’ Table_4.m', 'The timeline is illustrative. Use the months available in the chosen sample; do not interpolate earlier corporate-bond observations.')
 
 add('Four statistical performance measures', table(['Metric','Definition','Question'],[
     ['Total R²','1 − ∑<sub>i,t</sub> e²<sub>i,t</sub> / ∑<sub>i,t</sub> r²<sub>i,t</sub>','How much panel return variation does the model explain?'],
@@ -164,10 +164,10 @@ add('Four statistical performance measures', table(['Metric','Definition','Quest
     ['Cross-section R²','Article: equal average of monthly R²<sub>t</sub>','How well does it fit bonds within a month?'],
     ['Relative pricing error','∑<sub>i</sub> α²<sub>i</sub> / ∑<sub>i</sub> r̄²<sub>i</sub>','How large are average residuals relative to average returns?']
     ])+'<p class="callout">e = r − fitted return. α is the time-average residual. Higher R² and lower pricing error indicate a better fit.</p><p class="caption">R² uses squared raw returns as its denominator, without demeaning. Author-code weights differ for CS R² and pricing error.</p>',
-    'KPP, Eqs. (6)–(9). Authors’ r2_ts.m, r2_cs.m and alphanorm.m', '四個全部係 statistic，唔同 aggregation。RPE 可以大於 100%，R² 可以負。唔應用 sklearn 預設 demeaned R² 直接代替。')
+    'KPP, Eqs. (6)–(9). Authors’ r2_ts.m, r2_cs.m and alphanorm.m', 'Explain all four aggregation metrics. Relative pricing error may exceed 100%, and R-squared can be negative. These are not default demeaned regression metrics.')
 
 add('Return variation and average pricing errors', '''<div class="columns chart-columns"><div>'''+errors_chart()+'''<p class="caption">Navy circles: returns. Teal squares: fits. Orange lines: residuals.</p></div><div><h3>R² uses squared residuals</h3><p>Large errors in either direction reduce explained variation.</p><h3>Pricing error averages first</h3><p>Positive and negative residuals can cancel over time for a bond.</p><p>A small average error can coexist with noisy month-to-month fits.</p><p class="small">All plotted values are synthetic teaching examples.</p></div></div>''',
-    'KPP, Eqs. (6)–(9)', '注意圖橫軸係 illustrative observation，只展示 residual。要計 alpha 必須先按同一 asset 分組再跨時間平均，唔係將全部 bond residual 一次平均。')
+    'KPP, Eqs. (6)–(9)', 'The residual plot is illustrative. Pricing errors average residuals within each asset, which differs from pooled return fit.')
 
 add('Realized factor fit and a return forecast', table(['','Realized factor fit','Ex ante expected return'],[
     ['Expression','β̂′<sub>i,t</sub> f̂<sub>t+1</sub>','β̂′<sub>i,t</sub> λ̂<sub>t</sub>'],
@@ -175,7 +175,7 @@ add('Realized factor fit and a return forecast', table(['','Realized factor fit'
     ['Factor component','Use test-month realized returns to recover f̂','Use historical factor means λ̂'],
     ['Purpose','Measure common risk and return comovement','Form a tradable forecast or sorting signal']
     ])+'<p class="callout">The paper’s main Total R² measures realized factor fit. A forecast R² answers a different question.</p>',
-    'KPP, Section I.C, footnotes 10 and 12', 'Out-of-sample 描述 Γ 同 beta 用過去估，唔代表 f(t+1) 已經事前知道。呢個係之前讀數字最容易混淆嘅位置。')
+    'KPP, Section I.C, footnotes 10 and 12', 'Out-of-sample Gamma and betas use past estimation data. Test-month factors fitted to realized returns do not constitute a return forecast.')
 
 add('Observable-factor comparison models', table(['Model','Factor series','Estimation'],[
     ['MKT','Own-sample equal-weight scaled bond return','Rolling bond-level regression'],
@@ -183,7 +183,7 @@ add('Observable-factor comparison models', table(['Model','Factor series','Estim
     ['FF5','Mkt−RF, SMB, HML, RMW, CMA','Five observed equity factors'],
     ['IPCA','Five latent factors estimated jointly with Γ','Characteristics generate monthly betas']
     ])+'<p class="callout">All comparisons need consistent targets, test observations and evaluation dates.</p><p class="caption">FF3 + momentum is an additional exploratory benchmark. It does not replace the paper’s FF5 comparison.</p>',
-    'KPP, Section I.B. Authors’ JF2_obs_factor.m. Kenneth French Data Library', 'BBW 呢度跟原文用作者版本，之後 corrected OSBAP 版本可以做 robustness，但需要清楚標示，唔能夠默默替換。')
+    'KPP, Section I.B. Authors’ JF2_obs_factor.m. Kenneth French Data Library', 'Original-vintage BBW factors and corrected OSBAP factors are distinct inputs. Treat the latter as a separately labeled robustness exercise.')
 
 add('Rolling benchmark estimation', '''<div class="equation">r<sub>i,s</sub> = a<sub>i</sub> + b′<sub>i</sub>g<sub>s</sub> + u<sub>i,s</sub></div>'''+table(['Stage','Public author-code convention'],[
     ['Training window','Trailing 36 retained sample positions'],['Minimum history','More than 24 complete observations per asset'],
@@ -191,7 +191,7 @@ add('Rolling benchmark estimation', '''<div class="equation">r<sub>i,s</sub> = a
     ['Realized fit','b̂′<sub>i,t</sub>g<sub>t+1</sub>'],['Forecast','b̂′<sub>i,t</sub> times the expanding historical factor mean'],
     ['Comparison window','Common factor dates and common test assets. Table V uses July 2004–December 2019.']
     ]), 'KPP, Section I.B and Table V. Authors’ Table_4.m and Table_5.m',
-    '可用月份交集先對齊，再估模型。比較唔應各模型用自己最有利嗰個 sample。原作者 code 設定係 min >24，唔係 >=24。')
+    'Use common dates and assets for model comparisons. Public author code requires more than 24 complete rolling observations.')
 
 add('Test assets for model comparison', table(['Test assets','Construction','What the aggregation changes'],[
     ['Individual bonds','One return per eligible bond-month','Preserves individual-bond noise and heterogeneity'],
@@ -200,7 +200,7 @@ add('Test assets for model comparison', table(['Test assets','Construction','Wha
     ['Industry portfolios','FF30 classification with coverage screens. Article retains 28 industries.','Tests sector-level returns']
     ])+'<p class="caption">Aggregate IPCA bond fits with the same portfolio weights. Observable-factor models also require portfolio-level comparisons.</p>',
     'KPP, Sections I.A and II.A. Authors’ Table_5.m and JF2_comparative_create_portfolio.m',
-    '30 個 managed portfolios 唔係 30 個 latent factors。25 個係 5×5 independent sorts。Industry 原文與公開 code coverage rule 有差異，實作時要逐個 profile 核實。')
+    'Thirty characteristic-managed portfolios are not thirty latent factors. The size–maturity grid has 5 × 5 portfolios. Industry coverage rules differ between article and code.')
 
 add('Investment performance measures', table(['Strategy or metric','Construction','Evaluation'],[
     ['Quintile spread','Long highest predicted-return quintile, short lowest quintile','Monthly realized long-short excess returns'],
@@ -209,7 +209,7 @@ add('Investment performance measures', table(['Strategy or metric','Construction
     ['Turnover and trading cost','Changes in implementable bond weights and cost assumptions','Net returns and net Sharpe ratios']
     ])+'<p class="callout">Statistical fit and investment value measure different aspects of a model.</p>',
     'KPP, Section I.C and Tables VII–VIII. Authors’ tanptfnext.m and JF2_turnover_calcs.m',
-    'Sharpe 要用真正 out-of-sample 形成嘅 weights。Paper cost exercise 仲涉及持倉變動、gross exposure 同 hedge，唔可以直接每月扣同一常數當 replicate。')
+    'Sharpe-ratio evaluation requires ex ante portfolio weights. Trading costs require turnover and hedge accounting, not an arbitrary monthly deduction.')
 
 add('Additional tests and comparisons', table(['Exercise','Methodological question'],[
     ['K = 1 through 5','How many factors are needed?'],['In-sample and expanding out-of-sample estimates','Does model fit generalize?'],
@@ -219,7 +219,7 @@ add('Additional tests and comparisons', table(['Exercise','Methodological questi
     ['Characteristic-factor and equity-factor alternatives','Can observable portfolios approximate the latent factor space?'],
     ['Bond–equity integration regressions','How do systematic and residual components relate across markets?']
     ]), 'KPP, Tables III–XI, Appendices B–C and Internet Appendix',
-    '呢啲係 paper 有做嘅 additional exercises，我哋未全部實作。唔會將 Python K5 solver 存在講成完成整篇研究。')
+    'The article includes additional exercises that are not all implemented here. A working K=5 solver does not reproduce the whole paper.')
 
 add('Article and public-code conventions', table(['Rule','Article profile','Public MATLAB profile'],[
     ['Spread screen','50–2,000 basis points','20–2,000 basis points'],
@@ -230,7 +230,7 @@ add('Article and public-code conventions', table(['Rule','Article profile','Publ
     ['Core model','Five latent factors, zero alpha','Same core model']
     ])+'<p class="caption">The repository keeps these profiles explicit. Neither a metadata flag nor a renamed proxy establishes an exact ICE replication.</p>',
     'KPP, Eqs. (8)–(10) and Table IV. Authors’ JF2_pubdata.m, r2_cs.m and alphanorm.m',
-    '公開 code 支援 alternate data，唔一定每個 analytics 都等同 ICE。明確區分「重現作者運算」同「原 ICE 樣本數值完全重現」。')
+    'The public author package supports alternate data. Separate methodology replication from matching the original ICE values.')
 
 add('Replication plan', table(['Workstream','Current implementation scope','Remaining work'],[
     ['Data and features','TRACE ETL, OSBAP returns and local issuer links','Complete and verify all 29 inputs for a declared data route'],
@@ -239,11 +239,11 @@ add('Replication plan', table(['Workstream','Current implementation scope','Rema
     ['Full paper exhibits','Method specifications documented','Other test portfolios, K sweep, bootstrap, net investment and integration exercises']
     ])+'<p class="callout">Empirical findings will follow after the data definitions and comparison sample are verified.</p>',
     'Repository audit, November 5, 2026. See replication_audit.md for evidence and limitations.',
-    '呢頁係 project 範圍，唔係 findings。Software checks 通過唔等於完成 empirical replication。最大工作係 data definition／feature construction 嗰段，而唔係再加 RAM。')
+    'Passing software tests does not establish empirical replication. Feature definitions, vendor inputs and coverage remain material limitations.')
 
 add('References and reading map', '''<ol class="references"><li><a href="'''+PAPER+'''">Kelly, Palhares and Pruitt (2023), Modeling Corporate Bond Returns</a><br>Sections I–II: model, data and metrics. Appendix A: characteristics. Tables IV–VIII: evaluation design.</li><li><a href="'''+AUTHOR+'''">Authors’ research page and replication package</a><br>JF2_pubdata.m, num_IPCA_estimate_ALS.m, Table_4.m, Table_5.m and metric helpers.</li><li><a href="'''+FF+'''">Kenneth French Data Library: five equity factors</a><br>Factor definitions and official data provenance.</li><li><a href="https://openbondassetpricing.com/">Open Source Bond Asset Pricing</a><br>Alternative TRACE panels and feature resources. Verify the exact downloaded release.</li></ol><p class="small">Charts in this deck illustrate mechanisms with synthetic values. No chart reports empirical findings.</p>''',
     'DOI: 10.1111/jofi.13233. Repository: github.com/JeffreyChan0913/IPCA',
-    '按 N 可以打開每頁 Cantonese speaker notes。GitHub deck 檔案可以下載後直接開，唔需要安裝 libraries。')
+    'Press N to show English speaker notes. The standalone HTML opens offline without installation.')
 
 CSS = '''
 :root{--navy:#162e4b;--teal:#167d8d;--warm:#cf713f;--paper:#faf9f5;--muted:#526474;--line:#d9e0e2}
@@ -274,7 +274,7 @@ document.querySelector('#next').onclick=()=>show(current+1);document.querySelect
 slides.forEach((s,i)=>s.onclick=()=>{if(document.body.classList.contains('overview')){overview();show(i)}});
 document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(current+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(current-1)}if(e.key==='Home')show(0);if(e.key==='End')show(slides.length-1);if(e.key.toLowerCase()==='o')overview();if(e.key.toLowerCase()==='n')document.querySelector('#notes').classList.toggle('visible');if(e.key.toLowerCase()==='f'&&!document.fullscreenElement)document.documentElement.requestFullscreen?.()});window.addEventListener('resize',scale);show((Number(location.hash.slice(1))||1)-1);
 '''
-html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Methods-only presentation on Kelly–Palhares–Pruitt corporate bond IPCA, with tables, schematic plots and Cantonese speaker notes."><title>Corporate Bond IPCA · Methods</title><style>'+CSS+'</style></head><body><main id="stage">'+''.join(sections)+'</main><nav aria-label="Presentation controls"><button id="prev" aria-label="Previous slide">←</button><button id="next" aria-label="Next slide">→</button><button id="overview">Overview (O)</button><button id="noteBtn">Notes (N)</button><button id="print">Print / PDF</button></nav><aside id="notes" aria-live="polite"></aside><script>'+JS+'</script></body></html>'
+html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Methods-only presentation on Kelly–Palhares–Pruitt corporate bond IPCA, with tables, schematic plots and English speaker notes."><title>Corporate Bond IPCA · Methods</title><style>'+CSS+'</style></head><body><main id="stage">'+''.join(sections)+'</main><nav aria-label="Presentation controls"><button id="prev" aria-label="Previous slide">←</button><button id="next" aria-label="Next slide">→</button><button id="overview">Overview (O)</button><button id="noteBtn">Notes (N)</button><button id="print">Print / PDF</button></nav><aside id="notes" aria-live="polite"></aside><script>'+JS+'</script></body></html>'
 DEST.mkdir(exist_ok=True,parents=True)
 (DEST/'methods_deck.html').write_text(html)
 print(f'{len(slides)} slides saved to {DEST / "methods_deck.html"}')

@@ -1,3 +1,13 @@
+## Research presentation (English)
+
+Open the [20-minute HTML replication report](docs/replication_report.html) in a browser. It includes the full workflow, IPCA / ALS, cleaning and limitations, all 29 feature definitions, article-versus-code differences, and performance / benchmark comparisons. Select **Presentation view**, use arrow keys, and press **N** for English speaker notes. The 20 core sections total 20 minutes; three appendices support questions. Use **Print / PDF** for a portable copy.
+
+- [Printable report PDF](docs/replication_report.pdf)
+- [29-feature comparison table](docs/feature_comparison.md) and [structured definitions](docs/feature_comparison.json)
+- [Older methods-only deck](docs/methods_deck.html), also with English notes
+
+Build documentation with the existing environment: `python docs/build_replication_report.py` and `python docs/build_methods_deck.py`. No model estimation or downloads occur during these builds. The report uses saved empirical audits; it does not claim a new run or exact ICE replication. Current tracked content is English; historical commits are preserved.
+
 # Kelly–Palhares–Pruitt corporate bond IPCA: local TRACE research pipeline
 
 ## Implementation and data-source checks
@@ -46,7 +56,7 @@ filled or marked verified. The methods presentation below still excludes finding
 ## Methods presentation and replication audit
 
 - [25-slide PDF presentation](docs/methods_deck.pdf), previewable on GitHub
-- [Standalone HTML presentation](docs/methods_deck.html), with Cantonese speaker notes
+- [Standalone HTML presentation](docs/methods_deck.html), with English speaker notes
 - [Replication audit and remaining comparisons](docs/replication_audit.md)
 - [Machine-readable local coverage audit](docs/replication_audit.json)
 
