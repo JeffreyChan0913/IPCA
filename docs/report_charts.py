@@ -21,7 +21,7 @@ def feature_heatmap(features):
         x=g*750
         svg+=f'<text x="{x}" y="25" font-size="22" font-weight="bold">Feature</text>'
         tex+=f'\\node[anchor=west,font=\\scriptsize\\bfseries] at ({x},25) {{Feature}};'
-        for dx,label in [(544,'Type'),(665,'Gap')]:
+        for dx,label in [(544,'Type'),(665,'Method')]:
             svg+=f'<text x="{x+dx}" y="25" font-size="22" text-anchor="middle" font-weight="bold">{label}</text>'
             tex+=f'\\node[font=\\scriptsize\\bfseries] at ({x+dx},25) {{{label}}};'
         for j in range(15):
