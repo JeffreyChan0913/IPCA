@@ -2,7 +2,11 @@
 
 Open the [HTML replication presentation](docs/replication_report.html). The [PDF](docs/replication_report.pdf) uses the Madrid / dolphin Beamer template from the supplied Phase 1 deck. The [editable LaTeX source](docs/replication_report.tex) is included.
 
-The presentation covers the overview and result, original data, our data, feature construction differences, Instrumented Principal Component Analysis, chronological training and testing, defined evaluation metrics, and comparisons. It defines individual bonds and characteristic-managed portfolios before reporting their performance. Thirty main slides are followed by seventeen reference slides. The full feature-by-feature tables are in the appendix, after a visual 29-feature summary in the main presentation.
+The main run imports **all 29 precomputed feature scores** from the supplier. Our code reconstructs **none** of these features from raw records. It rescales the supplied scores, constructs the adjusted credit return, joins formation and return months, and estimates IPCA. The separate local 19-feature diagnostic is not the source of the headline result.
+
+The downloaded volatility feature uses up to 36 monthly returns, with a 12-observation minimum. The paper specifies 24 months. We have not rebuilt the 24-month version in the main run. This feature lookback is separate from model training: training starts with 36 months and grows to 219 months for the final December 2020 test. The experiment then stops.
+
+The presentation covers the overview and result, original data, our data, feature construction differences, Instrumented Principal Component Analysis, chronological training and testing, defined evaluation metrics, and comparisons. It defines individual bonds and characteristic-managed portfolios before reporting their performance. Thirty-two main slides are followed by seventeen reference slides. The full feature-by-feature tables are in the appendix, after a visual 29-feature summary in the main presentation.
 
 In HTML, select **Presentation / reading view**, navigate with arrow keys, and press **N** for English speaker notes. The [feature comparison](docs/feature_comparison.md) explains concrete differences and missing evidence instead of using unexplained status labels.
 
