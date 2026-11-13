@@ -11,27 +11,19 @@ def native(svg, latex):
     return '<div class="datachart evidence" data-latex="'+escape(latex,quote=True)+'">'+svg+'</div>'
 
 
-def feature_heatmap(features):
-    direct={r['number'] for r in features if r['paper_source_type']=='contract_or_vendor_field'}
-    different={r['number'] for r in features if r['comparison_status']=='documented_difference'}
-    labels=['Bond age','Coupon','Face value','Book-to-price','Debt / earnings','Duration','Equity momentum','Earnings-to-price','Equity market value','Equity volatility','Total debt','Bond momentum','Industry momentum','Momentum x rating','Book leverage','Market leverage','Turnover volatility','Credit spread','Operating leverage','Profitability','Profitability change','Credit rating','Distance to default','Bond skewness','Spread momentum','Spread / default risk','Bond volatility','Value at risk','Market-volatility beta']
-    svg='<svg viewBox="0 0 1500 530" role="img" aria-label="All 29 supplied features: underlying type and documented definition gaps">'
+def feature_list(features):
+    """Retain the 29 names without implying that we rebuilt any input."""
+    assert len(features)==29
+    labels=['Bond age', 'Coupon', 'Face value', 'Book-to-price', 'Debt / earnings', 'Duration', 'Equity momentum', 'Earnings-to-price', 'Equity market value', 'Equity volatility', 'Total debt', 'Bond momentum', 'Industry momentum', 'Momentum x rating', 'Book leverage', 'Market leverage', 'Turnover volatility', 'Credit spread', 'Operating leverage', 'Profitability', 'Profitability change', 'Credit rating', 'Distance to default', 'Bond skewness', 'Spread momentum', 'Spread / default risk', 'Bond volatility', 'Value at risk', 'Market-volatility beta']
+    svg='<svg viewBox="0 0 1500 470" role="img" aria-label="The 29 OSBAP-provided characteristics used by the model">'
     tex=r'\begin{tikzpicture}[x=0.0093cm,y=-0.0093cm]'
-    for g in range(2):
-        x=g*750
-        svg+=f'<text x="{x}" y="25" font-size="22" font-weight="bold">Feature</text>'
-        tex+=f'\\node[anchor=west,font=\\scriptsize\\bfseries] at ({x},25) {{Feature}};'
-        for dx,label in [(544,'Type'),(665,'Method')]:
-            svg+=f'<text x="{x+dx}" y="25" font-size="22" text-anchor="middle" font-weight="bold">{label}</text>'
-            tex+=f'\\node[font=\\scriptsize\\bfseries] at ({x+dx},25) {{{label}}};'
-        for j in range(15):
-            n=g*15+j+1
-            if n>29:break
-            y=58+j*30;calc=n not in direct;name=f'{n}. {labels[n-1]}'
-            color='#b9dcf2' if calc else '#e2e5e8';tc='blue!22' if calc else 'gray!20'
-            status='Differs' if n in different else '-';mc='#f3b7af' if n in different else '#edf0f2';mt='red!25' if n in different else 'gray!10'
-            svg+=f'<text x="{x}" y="{y+7}" font-size="22">{escape(name)}</text><rect x="{x+530}" y="{y-12}" width="28" height="24" fill="{color}" stroke="#666"/><rect x="{x+610}" y="{y-12}" width="110" height="25" fill="{mc}"/><text x="{x+665}" y="{y+6}" font-size="18" text-anchor="middle">{status}</text>'
-            tex+=f'\\node[anchor=west,font=\\scriptsize] at ({x},{y}) {{{latex_text(name)}}};\\filldraw[fill={tc},draw=gray] ({x+530},{y-12}) rectangle ({x+558},{y+12});\\fill[{mt}] ({x+610},{y-12}) rectangle ({x+720},{y+13});\\node[font=\\tiny] at ({x+665},{y}) {{{status}}};'
+    for group in range(3):
+        for row in range(10):
+            index=group*10+row
+            if index>=len(labels):break
+            x=group*500;y=38+row*42;label=f'{index+1}. {labels[index]}'
+            svg+=f'<text x="{x}" y="{y}" font-size="25">{escape(label)}</text>'
+            tex+=f'\\node[anchor=west,font=\\small] at ({x},{y}) {{{latex_text(label)}}};'
     return native(svg+'</svg>',tex+r'\end{tikzpicture}')
 
 
