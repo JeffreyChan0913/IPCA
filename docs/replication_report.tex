@@ -43,7 +43,7 @@
 \footnotesize
 
 \begin{block}{What this project does}
-We fit Instrumented Principal Component Analysis (IPCA) using 29 supplier-prepared feature scores and published corporate-bond returns.
+We fit Instrumented Principal Component Analysis (IPCA). The 29 prepared feature columns come from the Open Source Bond Asset Pricing (OSBAP) research-data website.
 \end{block}
 \textbf{Our code rebuilds none of the 29 features from raw inputs.} It reads the supplied scores, calculates the adjusted return, matches the dates and estimates the model.
 
@@ -51,7 +51,7 @@ Individual-bond Total R$^2$ is \textbf{47.84\%}, compared with \textbf{50.7\%} i
 
 
 \begin{block}{Why this is not an identical-data replication}
-The paper uses Intercontinental Exchange (ICE) Bank of America (BofA) bond data. We combine supplier features with Trade Reporting and Compliance Engine (TRACE) returns. Five feature definitions are known to differ, and other source details remain unchecked.
+The paper uses Intercontinental Exchange (ICE) Bank of America (BofA) bond data. We combine OSBAP features with Trade Reporting and Compliance Engine (TRACE) returns. Five feature definitions are known to differ, and other source details remain unchecked.
 \end{block}
 
 \source{Paper §II and Table IV; project main-run audit}
@@ -81,14 +81,14 @@ Final sample: \textbf{14,600 bonds / 555,894 bond-month rows}. Table IV uses Jan
 \footnotesize
 
 {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YY@{}}
+\begin{tabularx}{\textwidth}{@{}p{0.22\textwidth}Y@{}}
 \toprule
-Input / step & What it contains or what happens \\
+Input & What it contains or what happens \\
 \midrule
-1. Read ready-made features & Open Source Bond Asset Pricing (OSBAP), October 2024 release. All 29 feature scores are already in the file. We select those columns; we do not reconstruct their original formulas. \\
+1. Read the OSBAP feature file & Use OSBAP\_ML\_Panel\_Oct\_2024.pkl from the Open Source Bond Asset Pricing website. Its 29 selected feature columns are already calculated and ranked. \\
 2. Read returns and risk inputs & A separate OSBAP monthly file contains corporate total returns, matched Treasury returns, duration and credit spread. We use these to calculate the model's return input. \\
-3. Keep the supplier's feature calculations & The supplier has already filled missing values and ranked each feature. Our only score change is to divide by two, converting [-1, 1] to [-0.5, 0.5]. \\
-4. Match the observations & Pair each bond's month-t features with its month-(t+1) return. Apply the date and risk screens. Stop the experiment at December 2020. \\
+3. Use the scores already in that file & OSBAP has already filled missing entries and ranked each feature. We convert the released scores to the paper's numerical range. The next slides show why and how. \\
+4. Align the bond and month & For the same bond, pair August 2005 features with September 2005 return, for example. Repeat this next-month pairing for every bond. Apply the date and risk checks. \\
 \bottomrule
 \end{tabularx}}
 The main result uses these published files. A separate local cleaning branch uses Wharton Research Data Services (WRDS) TRACE exports for diagnostic comparisons.
@@ -97,74 +97,75 @@ The main result uses these published files. A separate local cleaning branch use
 \source{Actual downloaded files; ml\_osbap source and sample audit}
 \end{frame}
 
-\begin{frame}{What our program actually calculates}
+\begin{frame}{Why 690,341 rows become 609,202 test rows}
 \footnotesize
 
 {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
 \begin{tabularx}{\textwidth}{@{}YYY@{}}
 \toprule
-Step & Work done by our code & Output \\
+Time period & Bond-month rows & How they are used \\
 \midrule
-1. Read feature columns & Take all 29 supplier-prepared scores and divide them by two. & 29 model features; zero reconstructed from raw inputs. \\
-2. Calculate a return & Subtract the matched Treasury return, then divide by the risk estimate. & One adjusted return for each bond-month. \\
-3. Match and filter & Use the previous month's features for each return month. Keep rows passing the date and risk checks. & 690,341 estimation rows. \\
-4. Estimate and evaluate IPCA & Start with 36 training months, then add completed months. Calculate fitted returns and evaluation measures. & 609,202 test observations. \\
+Full analysis panel: Sep 2002--Dec 2020 & 690,341 & All 220 months after joining and filtering. \\
+First 36 months: Sep 2002--Aug 2005 & 81,139 & Train the model before the first test month. \\
+Following 184 months: Sep 2005--Dec 2020 & 609,202 & Evaluate one month at a time, with an expanding training history. \\
 \bottomrule
 \end{tabularx}}
+\textbf{690,341 = 81,139 + 609,202.} The initial training rows are used, not discarded.
 
-\begin{block}{Who did what?}
-The supplier created the feature scores. Our code prepares the return target and estimates the model.
+
+\begin{block}{Why start with 36 months?}
+Kelly's Table IV starts testing 36 months after the sample begins. We follow that same three-year initial training rule.
 \end{block}
+After testing a month, add it to the training history for the next month. These are not permanent, separate training and test groups.
 
-\source{ml\_osbap.py; original retained K=5 estimates}
+
+\source{Actual prepared-panel counts; Kelly Table IV caption}
 \end{frame}
 
-\begin{frame}{How a feature becomes a score}
+\begin{frame}{Feature scores: why divide by two?}
 \footnotesize
+A feature score gives a bond's relative position for that feature within the month.
 
-\begin{itemize}
-\item For each month and each feature, the provider first fills missing entries with that month's median, meaning the middle value.
-\item It orders bonds from low to high and releases a score between -1 and +1. We divide that score by two.
-\end{itemize}
+Kelly ranks each characteristic into \textbf{[-0.5, +0.5]}. OSBAP releases its ranked scores in \textbf{[-1, +1]}. We divide the OSBAP scores by two to use the paper's numerical range.
+
 
 {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
 \begin{tabularx}{\textwidth}{@{}YYYYYY@{}}
 \toprule
 Illustrative bond & A & B & C & D & E \\
 \midrule
-Raw spread (basis points) & 80 & 100 & 150 & 300 & 900 \\
-Provider score & -1 & -0.5 & 0 & 0.5 & 1 \\
-Our score after dividing by 2 & -0.5 & -0.25 & 0 & 0.25 & 0.5 \\
+Score already in the OSBAP file & -1 & -0.5 & 0 & +0.5 & +1 \\
+Score used in our model & -0.5 & -0.25 & 0 & +0.25 & +0.5 \\
 \bottomrule
 \end{tabularx}}
-This keeps relative order, but a score of 0.5 no longer means a spread of 900 basis points. \textbf{Feature-score scaling and return-risk scaling are two separate operations.}
+
+\begin{block}{Example}
+An OSBAP feature score of 0.8 becomes 0.4. The bond keeps the same relative position.
+\end{block}
+We halve the \textbf{ranked feature score}, not the bond price, coupon or return. Kelly does not require raw measurements to be divided by two.
+
+This matches the score range. OSBAP's ranking population and missing-value filling still differ from the original paper.
 
 
-\source{Provider paper §2.1; illustrative ranking example}
+\source{Kelly §II.B; OSBAP methods §2.1; ml\_osbap.py}
 \end{frame}
 
-\begin{frame}{Why and how we scale returns}
+\begin{frame}{Returns: why divide by a risk measure?}
 \footnotesize
-A few highly risky bonds can dominate squared errors. Dividing by a risk estimate reduces their influence on the model.
+\textbf{The paper scales returns, and our project follows that idea.} This reduces the influence of highly volatile bonds on the least-squares fit.
 
 
-\[r_{i,t+1}=\frac{R^{\mathrm{bond}}_{i,t+1}-R^{\mathrm{Treasury}}_{i,t+1}}{\max(4.25\,D_{i,t}s_{i,t},\,0.25)}\]
-Use the previous month's raw modified duration in years and credit spread as a decimal. The 4.25 follows the public author-code normalization. The 0.25 floor limits the adjustment for low-risk bonds.
+\[r^{\mathrm{paper}}_{i,t+1}=\frac{\widetilde r^{\mathrm{ICE}}_{i,t+1}}{\max(D^{\mathrm{ICE}}_{i,t}s^{\mathrm{ICE}}_{i,t},\,0.25)}\]
+
+\[r^{\mathrm{ours}}_{i,t+1}=\frac{\widetilde r^{\mathrm{OSBAP}}_{i,t+1}}{\max(4.25\,D^{\mathrm{OSBAP}}_{i,t}s^{\mathrm{OSBAP}}_{i,t},\,0.25)}\]
+D denotes duration and s denotes spread, both measured in the previous month. The numerator is credit excess return: bond total return minus a Treasury hedge return.
+
+ICE supplies spread duration and option-adjusted spread. We use OSBAP modified duration and credit spread. The 4.25 multiplier comes from the authors' public code. Our duration is in years and spread is decimal: 1\% = 0.01.
+
+\textbf{Return divided by risk is separate from feature score divided by two.}
 
 
-{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YYYYY@{}}
-\toprule
-Same credit return & Duration & Spread & Divisor & Model input \\
-\midrule
-1\% & 4 years & 1\% = 0.01 & 0.25 floor & 4.00\% \\
-1\% & 8 years & 5\% = 0.05 & 1.70 & 0.59\% \\
-\bottomrule
-\end{tabularx}}
-These are adjusted model inputs. The investor's unscaled credit return remains 1\% in both examples.
-
-
-\source{Paper Eq. (10); public author normalization; current project formula}
+\source{Kelly Eq. (10); original author preprocessing; actual project formula}
 \end{frame}
 
 \begin{frame}{Paper data versus our data}
@@ -176,8 +177,8 @@ These are adjusted model inputs. The investor's unscaled credit return remains 1
 Configuration & Paper & Our main run \\
 \midrule
 Returns & ICE total return minus proprietary Treasury hedge & TRACE-derived OSBAP total return minus matched Treasury return \\
-Features & 29 characteristics built from vendor, issuer and historical inputs & 29 selected provider scores, including ICE-derived characteristics \\
-Missing values & Keep months with all 29 characteristics available & Provider filled missing values before releasing ranked scores \\
+Features & 29 characteristics built from vendor, issuer and historical inputs & 29 selected OSBAP scores, including ICE-derived characteristics \\
+Missing values & Keep months with all 29 characteristics available & OSBAP filled missing values before releasing ranked scores \\
 Divide the return by risk & Spread duration $\times$ option-adjusted spread, with a 0.25 floor & Modified duration $\times$ credit spread, multiplied by 4.25, with a 0.25 floor \\
 Spread screen & 50--2,000 basis points & 20--2,000 basis points, following public author code \\
 Final estimation sample & 555,894 rows, Jan 1999--Dec 2020 convention & 690,341 rows, Sep 2002--Dec 2020 \\
@@ -193,10 +194,10 @@ A \textbf{basis point} is 0.01 percentage points. Modified duration concerns yie
 \footnotesize
 
 \begin{center}\begin{tikzpicture}[x=0.0093cm,y=-0.0093cm]\node[anchor=west,font=\scriptsize\bfseries] at (0,25) {Feature};\node[font=\scriptsize\bfseries] at (544,25) {Type};\node[font=\scriptsize\bfseries] at (665,25) {Gap};\node[anchor=west,font=\scriptsize] at (0,58) {1. Bond age};\filldraw[fill=blue!22,draw=gray] (530,46) rectangle (558,70);\fill[red!25] (610,46) rectangle (720,71);\node[font=\tiny] at (665,58) {Differs};\node[anchor=west,font=\scriptsize] at (0,88) {2. Coupon};\filldraw[fill=gray!20,draw=gray] (530,76) rectangle (558,100);\fill[gray!10] (610,76) rectangle (720,101);\node[font=\tiny] at (665,88) {-};\node[anchor=west,font=\scriptsize] at (0,118) {3. Face value};\filldraw[fill=gray!20,draw=gray] (530,106) rectangle (558,130);\fill[gray!10] (610,106) rectangle (720,131);\node[font=\tiny] at (665,118) {-};\node[anchor=west,font=\scriptsize] at (0,148) {4. Book-to-price};\filldraw[fill=blue!22,draw=gray] (530,136) rectangle (558,160);\fill[gray!10] (610,136) rectangle (720,161);\node[font=\tiny] at (665,148) {-};\node[anchor=west,font=\scriptsize] at (0,178) {5. Debt / earnings};\filldraw[fill=blue!22,draw=gray] (530,166) rectangle (558,190);\fill[gray!10] (610,166) rectangle (720,191);\node[font=\tiny] at (665,178) {-};\node[anchor=west,font=\scriptsize] at (0,208) {6. Duration};\filldraw[fill=gray!20,draw=gray] (530,196) rectangle (558,220);\fill[gray!10] (610,196) rectangle (720,221);\node[font=\tiny] at (665,208) {-};\node[anchor=west,font=\scriptsize] at (0,238) {7. Equity momentum};\filldraw[fill=blue!22,draw=gray] (530,226) rectangle (558,250);\fill[gray!10] (610,226) rectangle (720,251);\node[font=\tiny] at (665,238) {-};\node[anchor=west,font=\scriptsize] at (0,268) {8. Earnings-to-price};\filldraw[fill=blue!22,draw=gray] (530,256) rectangle (558,280);\fill[gray!10] (610,256) rectangle (720,281);\node[font=\tiny] at (665,268) {-};\node[anchor=west,font=\scriptsize] at (0,298) {9. Equity market value};\filldraw[fill=gray!20,draw=gray] (530,286) rectangle (558,310);\fill[gray!10] (610,286) rectangle (720,311);\node[font=\tiny] at (665,298) {-};\node[anchor=west,font=\scriptsize] at (0,328) {10. Equity volatility};\filldraw[fill=blue!22,draw=gray] (530,316) rectangle (558,340);\fill[gray!10] (610,316) rectangle (720,341);\node[font=\tiny] at (665,328) {-};\node[anchor=west,font=\scriptsize] at (0,358) {11. Total debt};\filldraw[fill=blue!22,draw=gray] (530,346) rectangle (558,370);\fill[gray!10] (610,346) rectangle (720,371);\node[font=\tiny] at (665,358) {-};\node[anchor=west,font=\scriptsize] at (0,388) {12. Bond momentum};\filldraw[fill=blue!22,draw=gray] (530,376) rectangle (558,400);\fill[gray!10] (610,376) rectangle (720,401);\node[font=\tiny] at (665,388) {-};\node[anchor=west,font=\scriptsize] at (0,418) {13. Industry momentum};\filldraw[fill=blue!22,draw=gray] (530,406) rectangle (558,430);\fill[red!25] (610,406) rectangle (720,431);\node[font=\tiny] at (665,418) {Differs};\node[anchor=west,font=\scriptsize] at (0,448) {14. Momentum x rating};\filldraw[fill=blue!22,draw=gray] (530,436) rectangle (558,460);\fill[gray!10] (610,436) rectangle (720,461);\node[font=\tiny] at (665,448) {-};\node[anchor=west,font=\scriptsize] at (0,478) {15. Book leverage};\filldraw[fill=blue!22,draw=gray] (530,466) rectangle (558,490);\fill[gray!10] (610,466) rectangle (720,491);\node[font=\tiny] at (665,478) {-};\node[anchor=west,font=\scriptsize\bfseries] at (750,25) {Feature};\node[font=\scriptsize\bfseries] at (1294,25) {Type};\node[font=\scriptsize\bfseries] at (1415,25) {Gap};\node[anchor=west,font=\scriptsize] at (750,58) {16. Market leverage};\filldraw[fill=blue!22,draw=gray] (1280,46) rectangle (1308,70);\fill[gray!10] (1360,46) rectangle (1470,71);\node[font=\tiny] at (1415,58) {-};\node[anchor=west,font=\scriptsize] at (750,88) {17. Turnover volatility};\filldraw[fill=blue!22,draw=gray] (1280,76) rectangle (1308,100);\fill[gray!10] (1360,76) rectangle (1470,101);\node[font=\tiny] at (1415,88) {-};\node[anchor=west,font=\scriptsize] at (750,118) {18. Credit spread};\filldraw[fill=gray!20,draw=gray] (1280,106) rectangle (1308,130);\fill[gray!10] (1360,106) rectangle (1470,131);\node[font=\tiny] at (1415,118) {-};\node[anchor=west,font=\scriptsize] at (750,148) {19. Operating leverage};\filldraw[fill=blue!22,draw=gray] (1280,136) rectangle (1308,160);\fill[gray!10] (1360,136) rectangle (1470,161);\node[font=\tiny] at (1415,148) {-};\node[anchor=west,font=\scriptsize] at (750,178) {20. Profitability};\filldraw[fill=blue!22,draw=gray] (1280,166) rectangle (1308,190);\fill[gray!10] (1360,166) rectangle (1470,191);\node[font=\tiny] at (1415,178) {-};\node[anchor=west,font=\scriptsize] at (750,208) {21. Profitability change};\filldraw[fill=blue!22,draw=gray] (1280,196) rectangle (1308,220);\fill[gray!10] (1360,196) rectangle (1470,221);\node[font=\tiny] at (1415,208) {-};\node[anchor=west,font=\scriptsize] at (750,238) {22. Credit rating};\filldraw[fill=gray!20,draw=gray] (1280,226) rectangle (1308,250);\fill[gray!10] (1360,226) rectangle (1470,251);\node[font=\tiny] at (1415,238) {-};\node[anchor=west,font=\scriptsize] at (750,268) {23. Distance to default};\filldraw[fill=blue!22,draw=gray] (1280,256) rectangle (1308,280);\fill[gray!10] (1360,256) rectangle (1470,281);\node[font=\tiny] at (1415,268) {-};\node[anchor=west,font=\scriptsize] at (750,298) {24. Bond skewness};\filldraw[fill=blue!22,draw=gray] (1280,286) rectangle (1308,310);\fill[gray!10] (1360,286) rectangle (1470,311);\node[font=\tiny] at (1415,298) {-};\node[anchor=west,font=\scriptsize] at (750,328) {25. Spread momentum};\filldraw[fill=blue!22,draw=gray] (1280,316) rectangle (1308,340);\fill[gray!10] (1360,316) rectangle (1470,341);\node[font=\tiny] at (1415,328) {-};\node[anchor=west,font=\scriptsize] at (750,358) {26. Spread / default risk};\filldraw[fill=blue!22,draw=gray] (1280,346) rectangle (1308,370);\fill[gray!10] (1360,346) rectangle (1470,371);\node[font=\tiny] at (1415,358) {-};\node[anchor=west,font=\scriptsize] at (750,388) {27. Bond volatility};\filldraw[fill=blue!22,draw=gray] (1280,376) rectangle (1308,400);\fill[red!25] (1360,376) rectangle (1470,401);\node[font=\tiny] at (1415,388) {Differs};\node[anchor=west,font=\scriptsize] at (750,418) {28. Value at risk};\filldraw[fill=blue!22,draw=gray] (1280,406) rectangle (1308,430);\fill[red!25] (1360,406) rectangle (1470,431);\node[font=\tiny] at (1415,418) {Differs};\node[anchor=west,font=\scriptsize] at (750,448) {29. Market-volatility beta};\filldraw[fill=blue!22,draw=gray] (1280,436) rectangle (1308,460);\fill[red!25] (1360,436) rectangle (1470,461);\node[font=\tiny] at (1415,448) {Differs};\end{tikzpicture}\end{center}
-\textbf{All 29 are downloaded scores. We rebuild zero from raw data.}\\\textbf{Type:} blue = a formula/history-based measure; gray = a contract or vendor measurement. The supplier provides the finished score in both cases.\\\textbf{Gap:} red = a documented definition difference. A dash means the detailed checks are incomplete; it does not certify equality. This chart does not compare original Kelly values.
+\textbf{All 29 are downloaded scores. We rebuild zero from raw data.}\\\textbf{Type:} blue = a formula/history-based measure; gray = a contract or vendor measurement. OSBAP provides the finished score in both cases.\\\textbf{Gap:} red = a documented definition difference. A dash means the detailed checks are incomplete; it does not certify equality. This chart does not compare original Kelly values.
 
 
-\source{Paper Appendix A; supplier Table A.5; actual feature mapping}
+\source{Paper Appendix A; OSBAP Table A.5; actual feature mapping}
 \end{frame}
 
 \begin{frame}{Five documented feature differences}
@@ -217,7 +218,7 @@ Volatility Index (VIX) beta & Current / lagged VIX levels; 60 months & Changes i
 The detailed 29-row comparison is in the appendix. The other 24 fields have no completed source-by-source equivalence check. Their labels and intended meaning alone do not establish identical construction.
 
 
-\source{Paper Appendix A; provider Table A.5}
+\source{Paper Appendix A; OSBAP Table A.5}
 \end{frame}
 
 \begin{frame}{Why our volatility feature uses a different window}
@@ -229,8 +230,8 @@ The detailed 29-row comparison is in the appendix. The other 24 fields have no c
 Item & Actual rule \\
 \midrule
 Kelly's feature & Standard deviation of past 24 monthly bond returns. \\
-Supplier's feature & Up to 36 months of returns, with at least 12 valid observations before calculating the raw measure. \\
-What our program does & Reads the supplier column 27\_volatility and divides its score by two. It does not recalculate 24-month volatility. \\
+OSBAP's feature & Up to 36 months of returns, with at least 12 valid observations before calculating the raw measure. \\
+What our program does & Reads OSBAP column 27\_volatility and divides its score by two. It does not recalculate 24-month volatility. \\
 Consequence & The current input does not follow Kelly's 24-month definition. Matching that rule requires a new calculation from raw returns. This has not been done in the main run. \\
 \bottomrule
 \end{tabularx}}
@@ -239,7 +240,7 @@ Consequence & The current input does not follow Kelly's 24-month definition. Mat
 It sets the return history used to calculate one input. It does not set the length of IPCA's training sample.
 \end{block}
 
-\source{Kelly Appendix A; supplier Table A.5; ml\_osbap.py}
+\source{Kelly Appendix A; OSBAP Table A.5; ml\_osbap.py}
 \end{frame}
 
 \begin{frame}{Instrumented Principal Component Analysis}
@@ -630,7 +631,7 @@ Our common-sample Total R$^2$: \textbf{bond market 25.85\%}, \textbf{equity five
 \footnotesize
 
 \begin{itemize}
-\item \textbf{Implemented:} five-factor IPCA, expanding training, 29 provider predictors, individual-bond and characteristic-portfolio fit, and selected observed-factor comparisons.
+\item \textbf{Implemented:} five-factor IPCA, expanding training, 29 OSBAP predictors, individual-bond and characteristic-portfolio fit, and selected observed-factor comparisons.
 \item \textbf{Known data differences:} TRACE-based return target, vendor analytics, upstream missing-value filling, later sample start and several feature definitions.
 \item \textbf{Still to establish:} raw feature equivalence, the original ICE return experiment and the remaining paper exhibits.
 \end{itemize}
@@ -718,12 +719,12 @@ Issue & Evidence and treatment \\
 Where the code came from & Original author MATLAB package: Seth Pruitt's research page and Dropbox. The OSBAP TRACE pipeline is a separate GitHub project. \\
 Spread screen & Article: 50--2,000 basis points. Author public-data preprocessing: 20--2,000. Our main run follows the latter. \\
 Scaling convention & Author code includes a normalization equivalent to 4.25 when spread is a decimal. The article's displayed formula does not fully spell out this convention. \\
-Rank / missing values & The paper ranks available characteristics. Provider filling and its ranking universe differ. Some author-code rank / sign conventions also differ. \\
+Rank / missing values & The paper ranks available characteristics. OSBAP filling and its ranking universe differ. Some author-code rank / sign conventions also differ. \\
 Demonstration inputs & The author package deliberately zeroes its example empirical input. That file cannot reproduce the empirical tables. \\
 \bottomrule
 \end{tabularx}}
 
-\source{Original author source package; Paper §II / Eq. (10); provider methods}
+\source{Original author source package; Paper §II / Eq. (10); OSBAP methods}
 \end{frame}
 
 \begin{frame}{Appendix: feature comparison: 1--3}
@@ -735,8 +736,8 @@ Demonstration inputs & The author package deliberately zeroes its example empiri
 Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
 \midrule
 \textbf{1. Bond age} & Years since the bond was issued. & Years since issuance divided by the bond's original life. & Different: a 5-year-old 10-year bond becomes 0.5, rather than 5. \\
-\textbf{2. Coupon} & The contractual annual coupon rate. & The provider's coupon score. & Same type of input. We have its rank, so cannot compare the original coupon values. \\
-\textbf{3. Face value} & The amount outstanding for the bond issue. & The provider's issue-size score. & Same type of input. Original amounts and historical updates are unavailable for comparison. \\
+\textbf{2. Coupon} & The contractual annual coupon rate. & OSBAP's coupon score. & Same type of input. We have its rank, so cannot compare the original coupon values. \\
+\textbf{3. Face value} & The amount outstanding for the bond issue. & OSBAP's issue-size score. & Same type of input. Original amounts and historical updates are unavailable for comparison. \\
 \bottomrule
 \end{tabularx}}
 
@@ -751,9 +752,9 @@ Feature & Paper construction & Our supplied feature & What differs or remains un
 \toprule
 Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
 \midrule
-\textbf{4. Book-to-price} & Book equity plus preferred stock, divided by equity market value. & The provider's book-to-price score. & The concept matches. Original accounting inputs and release dates have not been matched. \\
+\textbf{4. Book-to-price} & Book equity plus preferred stock, divided by equity market value. & OSBAP's book-to-price score. & The concept matches. Original accounting inputs and release dates have not been matched. \\
 \textbf{5. Debt / earnings before interest, taxes, depreciation and amortization (EBITDA)} & Total debt divided by EBITDA. & Quarterly debt divided by sales minus cost of goods sold and selling, general and administrative expenses. & Exact accounting inputs and release dates have not been matched. \\
-\textbf{6. Duration} & Price sensitivity to a change in the credit spread. & The provider's ICE-derived spread-duration score. & The predictor has the same concept. Our separate return-scaling input is modified duration. \\
+\textbf{6. Duration} & Price sensitivity to a change in the credit spread. & OSBAP's ICE-derived spread-duration score. & The predictor has the same concept. Our separate return-scaling input is modified duration. \\
 \bottomrule
 \end{tabularx}}
 
@@ -768,9 +769,9 @@ Feature & Paper construction & Our supplied feature & What differs or remains un
 \toprule
 Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
 \midrule
-\textbf{7. Equity momentum} & Issuer stock return over months 6 to 2 before formation. & Provider six-month momentum excluding the latest month. & The intended period is similar. Exact compounding and source returns have not been checked. \\
-\textbf{8. Earnings-to-price} & Net income divided by equity market value. & The provider's earnings-to-price score. & Original earnings, equity values and publication dates have not been matched. \\
-\textbf{9. Equity market capitalization} & Market value of the issuer's equity. & The provider's equity-size score. & The concept matches. We cannot compare its original values and eligible stock universe. \\
+\textbf{7. Equity momentum} & Issuer stock return over months 6 to 2 before formation. & OSBAP six-month momentum excluding the latest month. & The intended period is similar. Exact compounding and source returns have not been checked. \\
+\textbf{8. Earnings-to-price} & Net income divided by equity market value. & OSBAP's earnings-to-price score. & Original earnings, equity values and publication dates have not been matched. \\
+\textbf{9. Equity market capitalization} & Market value of the issuer's equity. & OSBAP's equity-size score. & The concept matches. We cannot compare its original values and eligible stock universe. \\
 \bottomrule
 \end{tabularx}}
 
@@ -785,9 +786,9 @@ Feature & Paper construction & Our supplied feature & What differs or remains un
 \toprule
 Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
 \midrule
-\textbf{10. Equity volatility} & Volatility of issuer stock returns. & Provider uses a 180-day window. The authors' alternate public-data code maps a 21-day input. & The article's definition does not resolve this window difference. Exact alignment is not established. \\
-\textbf{11. Firm total debt} & Issuer long-term debt plus short-term debt. & The provider's total-debt score. & The concept matches. Accounting vintages and release dates have not been matched. \\
-\textbf{12. Bond momentum} & Bond return over months 6 to 2 before formation. & Provider sums six-month returns excluding the latest month. & Exact return type and aggregation have not been matched. \\
+\textbf{10. Equity volatility} & Volatility of issuer stock returns. & OSBAP uses a 180-day window. The authors' alternate public-data code maps a 21-day input. & The article's definition does not resolve this window difference. Exact alignment is not established. \\
+\textbf{11. Firm total debt} & Issuer long-term debt plus short-term debt. & OSBAP's total-debt score. & The concept matches. Accounting vintages and release dates have not been matched. \\
+\textbf{12. Bond momentum} & Bond return over months 6 to 2 before formation. & OSBAP sums six-month returns excluding the latest month. & Exact return type and aggregation have not been matched. \\
 \bottomrule
 \end{tabularx}}
 
@@ -803,8 +804,8 @@ Feature & Paper construction & Our supplied feature & What differs or remains un
 Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
 \midrule
 \textbf{13. Industry momentum} & Bond momentum after adjusting for its industry. & Momentum of the Fama--French 17-industry portfolio. & Different: industry portfolio momentum is not the bond's industry-adjusted momentum. \\
-\textbf{14. Momentum $\times$ rating} & Bond momentum multiplied by numerical credit rating. & The provider's momentum-by-rating score. & The interaction matches in name. Its underlying momentum and rating histories have not been matched. \\
-\textbf{15. Book leverage} & (Book equity + debt + minority interest - cash - inventory) / (book equity - preferred stock). & The provider's quarterly accounting leverage score. & Original accounting components and release dates have not been matched. \\
+\textbf{14. Momentum $\times$ rating} & Bond momentum multiplied by numerical credit rating. & OSBAP's momentum-by-rating score. & The interaction matches in name. Its underlying momentum and rating histories have not been matched. \\
+\textbf{15. Book leverage} & (Book equity + debt + minority interest - cash - inventory) / (book equity - preferred stock). & OSBAP's quarterly accounting leverage score. & Original accounting components and release dates have not been matched. \\
 \bottomrule
 \end{tabularx}}
 
@@ -819,9 +820,9 @@ Feature & Paper construction & Our supplied feature & What differs or remains un
 \toprule
 Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
 \midrule
-\textbf{16. Market leverage} & (Equity market value + debt + minority interest + preferred stock - cash - inventory) / equity market value. & The provider's market leverage score. & Original debt, minority interest, preferred stock, cash and inventory have not been matched. \\
-\textbf{17. Turnover volatility} & Variation over time in quarterly sales divided by assets. & The provider's turnover-volatility score. & The concept matches. The precise history and minimum-observation rule have not been matched. \\
-\textbf{18. Credit spread} & Option-adjusted spread (OAS): yield compensation after adjusting for embedded options. & Provider ICE-derived spread score. Return scaling separately uses OSBAP credit spread. & Ranked predictor and raw scaling input are different objects. Original OAS values are unavailable. \\
+\textbf{16. Market leverage} & (Equity market value + debt + minority interest + preferred stock - cash - inventory) / equity market value. & OSBAP's market leverage score. & Original debt, minority interest, preferred stock, cash and inventory have not been matched. \\
+\textbf{17. Turnover volatility} & Variation over time in quarterly sales divided by assets. & OSBAP's turnover-volatility score. & The concept matches. The precise history and minimum-observation rule have not been matched. \\
+\textbf{18. Credit spread} & Option-adjusted spread (OAS): yield compensation after adjusting for embedded options. & OSBAP ICE-derived spread score. Return scaling separately uses OSBAP credit spread. & Ranked predictor and raw scaling input are different objects. Original OAS values are unavailable. \\
 \bottomrule
 \end{tabularx}}
 
@@ -836,9 +837,9 @@ Feature & Paper construction & Our supplied feature & What differs or remains un
 \toprule
 Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
 \midrule
-\textbf{19. Operating leverage} & Sales minus EBITDA, divided by EBITDA. & The provider's operating-leverage score. & The concept matches. Exact accounting fields and availability dates have not been matched. \\
-\textbf{20. Profitability} & Nonfinancial: gross profit / assets. Financial: (sales - expenses + depreciation) / (equity - preferred stock). & Provider quarterly revenue minus cost of goods sold, divided by assets. & The provider description does not establish whether it applies the paper's financial-firm formula. \\
-\textbf{21. Profitability change} & Five-year change in profitability. & The provider's five-year profitability-change score. & The intended horizon matches. Underlying profitability and publication timing remain unmatched. \\
+\textbf{19. Operating leverage} & Sales minus EBITDA, divided by EBITDA. & OSBAP's operating-leverage score. & The concept matches. Exact accounting fields and availability dates have not been matched. \\
+\textbf{20. Profitability} & Nonfinancial: gross profit / assets. Financial: (sales - expenses + depreciation) / (equity - preferred stock). & OSBAP quarterly revenue minus cost of goods sold, divided by assets. & The OSBAP description does not establish whether it applies the paper's financial-firm formula. \\
+\textbf{21. Profitability change} & Five-year change in profitability. & OSBAP's five-year profitability-change score. & The intended horizon matches. Underlying profitability and publication timing remain unmatched. \\
 \bottomrule
 \end{tabularx}}
 
@@ -853,9 +854,9 @@ Feature & Paper construction & Our supplied feature & What differs or remains un
 \toprule
 Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
 \midrule
-\textbf{22. Credit rating} & A numerical credit rating from 1 (AAA) to 22 (default). & Provider rating score and a raw numerical field spanning 1--22. & The scale matches. The exact historical vendor ratings have not been compared. \\
-\textbf{23. Distance to default} & A structural measure of how far the firm is from default. The article cites Shumway (2001). & Provider cites Bharath and Shumway (2008). & The citation differs. Without the raw calculation, we cannot establish whether the formulas match. \\
-\textbf{24. Bond skewness} & Asymmetry of the past 60 monthly bond returns. & Provider uses up to 60 months, starting with at least 12 observations. & Early histories can be shorter. The original return history and missing-data rule have not been matched. \\
+\textbf{22. Credit rating} & A numerical credit rating from 1 (AAA) to 22 (default). & OSBAP rating score and a raw numerical field spanning 1--22. & The scale matches. The exact historical vendor ratings have not been compared. \\
+\textbf{23. Distance to default} & A structural measure of how far the firm is from default. The article cites Shumway (2001). & OSBAP cites Bharath and Shumway (2008). & The citation differs. Without the raw calculation, we cannot establish whether the formulas match. \\
+\textbf{24. Bond skewness} & Asymmetry of the past 60 monthly bond returns. & OSBAP uses up to 60 months, starting with at least 12 observations. & Early histories can be shorter. The original return history and missing-data rule have not been matched. \\
 \bottomrule
 \end{tabularx}}
 
@@ -870,9 +871,9 @@ Feature & Paper construction & Our supplied feature & What differs or remains un
 \toprule
 Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
 \midrule
-\textbf{25. Spread momentum} & Log spread six months ago minus current log spread. & The provider's six-month spread-momentum score. & The concept matches. Original spread values and endpoints have not been compared. \\
-\textbf{26. Spread relative to default risk} & Spread divided by estimated default probability from distance to default. & The provider's spread-to-default-risk score. & The concept matches. Its original spread and default-probability calculations have not been compared. \\
-\textbf{27. Bond volatility} & Standard deviation of the past 24 monthly bond returns. & Provider uses up to 36 months, starting with at least 12 observations. & Different: 36 months instead of 24, with a shorter initial-history rule. \\
+\textbf{25. Spread momentum} & Log spread six months ago minus current log spread. & OSBAP's six-month spread-momentum score. & The concept matches. Original spread values and endpoints have not been compared. \\
+\textbf{26. Spread relative to default risk} & Spread divided by estimated default probability from distance to default. & OSBAP's spread-to-default-risk score. & The concept matches. Its original spread and default-probability calculations have not been compared. \\
+\textbf{27. Bond volatility} & Standard deviation of the past 24 monthly bond returns. & OSBAP uses up to 36 months, starting with at least 12 observations. & Different: 36 months instead of 24, with a shorter initial-history rule. \\
 \bottomrule
 \end{tabularx}}
 
@@ -887,8 +888,8 @@ Feature & Paper construction & Our supplied feature & What differs or remains un
 \toprule
 Feature & Paper construction & Our supplied feature & What differs or remains unknown \\
 \midrule
-\textbf{28. Value at Risk (VaR)} & Second-lowest credit excess return in 36 months, requiring at least 24 observations. & Provider historical 95\% VaR of total returns, starting with at least 12 observations. & Different return type, tail calculation and minimum history. \\
-\textbf{29. Volatility Index (VIX) beta} & Sensitivity to current and lagged VIX levels over 60 months, with equity and bond-factor controls. & Provider documents changes in VIX and its lag, starting with at least 12 observations. & Different: changes rather than levels, and shorter initial histories. \\
+\textbf{28. Value at Risk (VaR)} & Second-lowest credit excess return in 36 months, requiring at least 24 observations. & OSBAP historical 95\% VaR of total returns, starting with at least 12 observations. & Different return type, tail calculation and minimum history. \\
+\textbf{29. Volatility Index (VIX) beta} & Sensitivity to current and lagged VIX levels over 60 months, with equity and bond-factor controls. & OSBAP documents changes in VIX and its lag, starting with at least 12 observations. & Different: changes rather than levels, and shorter initial histories. \\
 \bottomrule
 \end{tabularx}}
 
@@ -937,7 +938,7 @@ All statistics refer to the same individual-bond test panel and article-formula 
 \begin{itemize}
 \item \href{https://doi.org/10.1111/jofi.13233}{Kelly, Palhares and Pruitt (2023), Modeling Corporate Bond Returns}: data, equations, Appendix A and Tables IV--V.
 \item \href{https://sethpruitt.net/research.html}{Seth Pruitt research page}: original MATLAB replication package.
-\item \href{https://www.cesarerobotti.com/wp-content/uploads/2024/10/DNR_Bond_Anomalies.pdf}{Dickerson, Nozawa and Robotti, October 2024 paper}: provider processing and feature definitions, Section 2.1 and Table A.5.
+\item \href{https://www.cesarerobotti.com/wp-content/uploads/2024/10/DNR_Bond_Anomalies.pdf}{Dickerson, Nozawa and Robotti, October 2024 paper}: OSBAP processing and feature definitions, Section 2.1 and Table A.5.
 \item \href{https://openbondassetpricing.com/machine-learning-data/}{Open Source Bond Asset Pricing machine-learning data} and its \href{https://github.com/Alexander-M-Dickerson/trace-data-pipeline}{TRACE pipeline}.
 \item \href{implementation_check.md}{Project implementation audit} and \href{ml_osbap_update.md}{main-run evidence}.
 \end{itemize}

@@ -69,7 +69,22 @@
     "target_end_before_calendar_month_end": 317934,
     "max_absolute_unscaled_return": 1.7280079126358032,
     "imputed_values": 0,
-    "reranked_values": 0
+    "reranked_values": 0,
+    "initial_training_bucket": {
+      "rows": 81139,
+      "months": 36,
+      "first_month": "2002-09",
+      "last_month": "2005-08",
+      "purpose": "Used for initial training; not discarded and not scored as test observations."
+    },
+    "evaluated_month_bucket": {
+      "rows": 609202,
+      "months": 184,
+      "first_month": "2005-09",
+      "last_month": "2020-12",
+      "purpose": "Each month is evaluated, then can enter subsequent expanding training."
+    },
+    "split_count_verification": "Directly counted from the prepared model panel on 2026-11-12; 81139 + 609202 = 690341."
   },
   "individual_bonds": {
     "total_r2": 0.4783614866402489,
