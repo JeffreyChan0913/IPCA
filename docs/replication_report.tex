@@ -30,11 +30,12 @@
 \footnotesize
 
 \begin{itemize}
-\item Data selection, filling and return scaling
-\item Feature differences at a glance
-\item Instrumented Principal Component Analysis and coefficients
+\item Data selection and return preparation
+\item Feature inputs and comparison with the paper
 \item Expanding training and monthly testing
-\item Paper comparison and the 1--10 factor experiment
+\item Potential limitations
+\item Instrumented Principal Component Analysis and coefficients
+\item Performance and the one-to-ten factor experiment
 \end{itemize}
 
 \end{frame}
@@ -95,31 +96,6 @@ The main result uses these published files. A separate local cleaning branch use
 
 
 \source{Actual downloaded files; ml\_osbap source and sample audit}
-\end{frame}
-
-\begin{frame}{Why 690,341 rows become 609,202 test rows}
-\footnotesize
-
-{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YYY@{}}
-\toprule
-Time period & Bond-month rows & How they are used \\
-\midrule
-Full analysis panel: Sep 2002--Dec 2020 & 690,341 & All 220 months after joining and filtering. \\
-First 36 months: Sep 2002--Aug 2005 & 81,139 & Train the model before the first test month. \\
-Following 184 months: Sep 2005--Dec 2020 & 609,202 & Evaluate one month at a time, with an expanding training history. \\
-\bottomrule
-\end{tabularx}}
-\textbf{690,341 = 81,139 + 609,202.} The initial training rows are used, not discarded.
-
-
-\begin{block}{Why start with 36 months?}
-Kelly's Table IV starts testing 36 months after the sample begins. We follow that same three-year initial training rule.
-\end{block}
-After testing a month, add it to the training history for the next month. These are not permanent, separate training and test groups.
-
-
-\source{Actual prepared-panel counts; Kelly Table IV caption}
 \end{frame}
 
 \begin{frame}{Feature scores: why divide by two?}
@@ -247,6 +223,53 @@ It sets the return history used to calculate one input. It does not set the leng
 \source{Kelly Appendix A; OSBAP Table A.5; ml\_osbap.py}
 \end{frame}
 
+\begin{frame}{Train/test design: the expanding window}
+\footnotesize
+\textbf{We follow the paper's expanding-window procedure:} train on the first 36 months, evaluate the next month, then add that completed month and estimate again.
+
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYY@{}}
+\toprule
+Step & Training months in our data & Next month evaluated \\
+\midrule
+1 & Sep 2002--Aug 2005 (36 months) & Sep 2005 \\
+2 & Sep 2002--Sep 2005 (37 months) & Oct 2005 \\
+3 & Sep 2002--Oct 2005 (38 months) & Nov 2005 \\
+Final test & Sep 2002--Nov 2020 (219 months) & Dec 2020 \\
+\bottomrule
+\end{tabularx}}
+
+\begin{block}{What expands?}
+The training start stays at September 2002. Each completed month is added; older months remain in the training sample.
+\end{block}
+We evaluate one new month at a time and stop after December 2020. This follows the paper's procedure on our available calendar.
+
+
+\source{Kelly Table IV and expanding estimation; actual project chronology}
+\end{frame}
+
+\begin{frame}{Potential limitations}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YY@{}}
+\toprule
+Issue & What differs or is unavailable \\
+\midrule
+Exact bond sample & The paper reports 14,600 bonds, but its final bond-by-month list is not available to us. We know our 17,265 bonds, but cannot verify the exact overlap. \\
+Spread cutoff & Article: 50--2,000 basis points. Authors' public-data code: 20--2,000. Our current run follows 20--2,000. \\
+Missing early history & Table IV starts in 1999. Our usable panel begins in September 2002, so the 1999--2001 history is absent from our run. \\
+\bottomrule
+\end{tabularx}}
+
+\begin{block}{What remains unknown}
+We cannot tell how much each mismatch changes performance. Similar R$^2$ alone cannot establish that the original empirical experiment was reproduced.
+\end{block}
+
+\source{Kelly §II / Table IV; author JF2\_pubdata.m; local sample audit}
+\end{frame}
+
 \begin{frame}{Instrumented Principal Component Analysis}
 \footnotesize
 
@@ -337,30 +360,6 @@ With 30 instruments and five factors, Gamma has 150 coefficients. Our implementa
 
 
 \source{Paper §I; original MATLAB ALS; saved numerical checks}
-\end{frame}
-
-\begin{frame}{Training grows one month at a time}
-\footnotesize
-
-{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YYY@{}}
-\toprule
-Step & Train Gamma on completed months & Next month used to evaluate fit \\
-\midrule
-1 & Sep 2002--Aug 2005 (36 months) & Sep 2005 \\
-2 & Sep 2002--Sep 2005 (37 months) & Oct 2005 \\
-3 & Sep 2002--Oct 2005 (38 months) & Nov 2005 \\
-Final test & Sep 2002--Nov 2020 (219 months) & Dec 2020 \\
-\bottomrule
-\end{tabularx}}
-
-\begin{block}{Expanding window}
-Keep September 2002 as the start. Add each completed month to the training history. Nothing drops out. This is an expanding window; a fixed rolling window would remove older months.
-\end{block}
-We stop after evaluating December 2020. There are no 2021 observations in this run. The test-month factors use realized test returns; the fitted exposure map uses past training data.
-
-
-\source{Current expanding-window run; Paper Table IV}
 \end{frame}
 
 \begin{frame}{What do the model's coefficients mean?}
