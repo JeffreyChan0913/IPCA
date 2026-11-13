@@ -178,49 +178,29 @@ We use OSBAP-provided characteristics, adjust their score range, prepare risk-ad
 \source{OSBAP October 2024 feature file; FEATURE\_MAP in ml\_osbap.py}
 \end{frame}
 
-\begin{frame}{Evidence for the five flagged features}
+\begin{frame}{Bond volatility: two years versus up to three}
 \footnotesize
+\textbf{Bond return volatility} means how much a bond's monthly returns vary.
 
-{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YYY@{}}
-\toprule
-Feature & Kelly: Appendix A & OSBAP: Table A.5 \\
-\midrule
-Bond age & Years since issuance. & Years divided by tenor: a 5-year-old, 10-year bond gives 5 / 10 = 0.5. \\
-Industry momentum & Industry-adjusted 6--2 bond momentum. & Momentum of a Fama--French 17-industry bond portfolio. \\
-Bond volatility & Past 24 monthly bond returns. & Up to 36 monthly total returns; minimum 12 observations. \\
-Value at Risk (VaR) & Second-lowest credit excess return in 36 months; minimum 24. & Historical 95\% VaR of total returns in 36 months; minimum 12. \\
-Volatility Index (VIX) beta & Current and lagged VIX in a 60-month regression. & Text explicitly mentions the first difference of VIX; minimum 12, expanding to 60 months. \\
-\bottomrule
-\end{tabularx}}
-\textbf{This compares written definitions, not measured effect sizes.} The exact VIX transformation still needs source-code confirmation.
-
-Evidence: \href{https://doi.org/10.1111/jofi.13233}{Kelly Appendix A, PDF pp. 36--37}; \href{https://www.cesarerobotti.com/wp-content/uploads/2024/10/DNR_Bond_Anomalies.pdf}{Dickerson, Nozawa and Robotti, Table A.5, PDF pp. 83--84}.
-
-
-\source{Original article and the October 2024 OSBAP methods paper}
-\end{frame}
-
-\begin{frame}{Why our volatility feature uses a different window}
-\footnotesize
 
 {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
 \begin{tabularx}{\textwidth}{@{}YY@{}}
 \toprule
-Item & Actual rule \\
+Source & How the feature is described \\
 \midrule
-Kelly's feature & Standard deviation of past 24 monthly bond returns. \\
-OSBAP's feature & Up to 36 months of returns, with at least 12 valid observations before calculating the raw measure. \\
-What our program does & Reads OSBAP column 27\_volatility and divides its score by two. It does not recalculate 24-month volatility. \\
-Consequence & The current input does not follow Kelly's 24-month definition. Matching that rule requires a new calculation from raw returns. This has not been done in the main run. \\
+Kelly paper & Look back over 24 months: two years of bond returns. \\
+OSBAP methods & Look back over up to 36 months: three years. The calculation can start with 12 available monthly returns. \\
+What our code uses & The finished OSBAP score. We have not recalculated Kelly's 24-month version. \\
 \bottomrule
 \end{tabularx}}
 
-\begin{block}{This is a feature window}
-It sets the return history used to calculate one input. It does not set the length of IPCA's training sample.
+\begin{block}{What this means}
+We follow the IPCA model, but use the OSBAP feature calculation. This is one reason we cannot call the experiment an exact reproduction of the paper.
 \end{block}
+These months describe the history for one feature. They are separate from the model's training window.
 
-\source{Kelly Appendix A; OSBAP Table A.5; ml\_osbap.py}
+
+\source{Kelly Appendix A, PDF p. 37; OSBAP methods Table A.5, PDF p. 84}
 \end{frame}
 
 \begin{frame}{Train/test design: the expanding window}
@@ -728,6 +708,29 @@ Demonstration inputs & The author package deliberately zeroes its example empiri
 \end{tabularx}}
 
 \source{Original author source package; Paper §II / Eq. (10); OSBAP methods}
+\end{frame}
+
+\begin{frame}{Appendix: evidence for five feature flags}
+\footnotesize
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YYY@{}}
+\toprule
+Feature & Kelly: Appendix A & OSBAP: Table A.5 \\
+\midrule
+Bond age & Years since issuance. & Years divided by tenor: a 5-year-old, 10-year bond gives 5 / 10 = 0.5. \\
+Industry momentum & Industry-adjusted 6--2 bond momentum. & Momentum of a Fama--French 17-industry bond portfolio. \\
+Bond volatility & Past 24 monthly bond returns. & Up to 36 monthly total returns; minimum 12 observations. \\
+Value at Risk (VaR) & Second-lowest credit excess return in 36 months; minimum 24. & Historical 95\% VaR of total returns in 36 months; minimum 12. \\
+Volatility Index (VIX) beta & Current and lagged VIX in a 60-month regression. & Text explicitly mentions the first difference of VIX; minimum 12, expanding to 60 months. \\
+\bottomrule
+\end{tabularx}}
+\textbf{This compares written definitions, not measured effect sizes.} The exact VIX transformation still needs source-code confirmation.
+
+Evidence: \href{https://doi.org/10.1111/jofi.13233}{Kelly Appendix A, PDF pp. 36--37}; \href{https://www.cesarerobotti.com/wp-content/uploads/2024/10/DNR_Bond_Anomalies.pdf}{Dickerson, Nozawa and Robotti, Table A.5, PDF pp. 83--84}.
+
+
+\source{Original article and the October 2024 OSBAP methods paper}
 \end{frame}
 
 \begin{frame}{Appendix: feature comparison: 1--3}

@@ -52,13 +52,14 @@ def extend_report(slides,features,table,text,bullet,block,equation):
         ['Value at Risk (VaR)','Second-lowest credit excess return in 36 months; minimum 24.','Historical 95% VaR of total returns in 36 months; minimum 12.'],
         ['Volatility Index (VIX) beta','Current and lagged VIX in a 60-month regression.','Text explicitly mentions the first difference of VIX; minimum 12, expanding to 60 months.']
     ])+text('<b>This compares written definitions, not measured effect sizes.</b> The exact VIX transformation still needs source-code confirmation.')+text('<span class="small">Evidence: <a href="https://doi.org/10.1111/jofi.13233">Kelly Appendix A, PDF pp. 36–37</a>; <a href="https://www.cesarerobotti.com/wp-content/uploads/2024/10/DNR_Bond_Anomalies.pdf">Dickerson, Nozawa and Robotti, Table A.5, PDF pp. 83–84</a>.</span>'),'Original article and the October 2024 OSBAP methods paper',notes='The OSBAP release page identifies the October 2024 dataset with Factor Investing with Delays by Dickerson, Nozawa and Robotti. We compare that paper’s Table A.5 with Kelly Appendix A, not infer definitions from differences in R-squared. The VIX wording is ambiguous about the lag transformation, and Kelly does not explicitly state a first difference here. These descriptions are evidence for flagging a possible method mismatch, not a complete raw-code audit. No single effect size has been established for all five changes on the main sample.')
-    volatility=page('Why our volatility feature uses a different window',table(['Item','Actual rule'],[
-        ['Kelly’s feature','Standard deviation of past 24 monthly bond returns.'],
-        ['Supplier’s feature','Up to 36 months of returns, with at least 12 valid observations before calculating the raw measure.'],
-        ['What our program does','Reads the supplier column 27_volatility and divides its score by two. It does not recalculate 24-month volatility.'],
-        ['Consequence','The current input does not follow Kelly’s 24-month definition. Matching that rule requires a new calculation from raw returns. This has not been done in the main run.']
-    ])+block('This is a feature window','It sets the return history used to calculate one input. It does not set the length of IPCA’s training sample.'),'Kelly Appendix A; supplier Table A.5; ml_osbap.py',notes='The 36-month choice belongs to the supplier’s research design. We adopted its finished column rather than reconstructing Kelly’s 24-month measure. Raw missing features can then be median-filled by the supplier. A TRACE-based 24-month reconstruction would still differ in return source from the original ICE data.')
-    where=locate('Instrumented Principal Component Analysis');slides[where:where]=[overview,differences,volatility]
+    volatility=page('Bond volatility: two years versus up to three',text('<b>Bond return volatility</b> means how much a bond’s monthly returns vary.')+table(['Source','How the feature is described'],[
+        ['Kelly paper','Look back over 24 months: two years of bond returns.'],
+        ['OSBAP methods','Look back over up to 36 months: three years. The calculation can start with 12 available monthly returns.'],
+        ['What our code uses','The finished OSBAP score. We have not recalculated Kelly’s 24-month version.']
+    ])+block('What this means','We follow the IPCA model, but use the OSBAP feature calculation. This is one reason we cannot call the experiment an exact reproduction of the paper.')+text('These months describe the history for one feature. They are separate from the model’s training window.'),'Kelly Appendix A, PDF p. 37; OSBAP methods Table A.5, PDF p. 84',notes='This single example explains the input limitation without requiring the audience to understand five separate financial indicators. The difference is documented in the two methods descriptions. We have not established its individual contribution to main-sample R-squared. The complete five-feature comparison, its source references and the VIX wording caveat remain in the appendix.')
+    differences['title']='Appendix: evidence for five feature flags'
+    differences['kind']='appendix'
+    where=locate('Instrumented Principal Component Analysis');slides[where:where]=[overview,volatility]
 
     model=slides[locate('Instrumented Principal Component Analysis')]
     model['body']=model['body'].replace('rather than five chosen features or the two ICE index returns','rather than five chosen features')
@@ -96,7 +97,7 @@ def extend_report(slides,features,table,text,bullet,block,equation):
         i=r['metrics']['paper_text']['individual_bonds']
         full_rows.append([str(r['k']),*[f'{100*i[n]:.2f}%' for n in ['total_r2','time_series_r2','cross_section_r2','relative_pricing_error']]])
     allmetrics=page('Appendix: factor-count comparison metrics',table(['Factors','Total R²','Time-series R²','Cross-sectional R²','Relative pricing error'],full_rows)+text('All statistics refer to the same individual-bond test panel and article-formula aggregation. Lower relative pricing error is better; higher R² is better.'),'New 1–10 factor sensitivity; factor_sweep_summary.json',kind='appendix numeric')
-    slides[appendix:appendix]=details+[extra,allmetrics]
+    slides[appendix:appendix]=[differences]+details+[extra,allmetrics]
     training=slides.pop(locate('Train/test design: the expanding window'))
     limitations=page('Potential limitations',table(['Issue','What differs or is unavailable'],[
         ['Exact bond sample','The paper reports 14,600 bonds, but its final bond-by-month list is not available to us. We know our 17,265 bonds, but cannot verify the exact overlap.'],
