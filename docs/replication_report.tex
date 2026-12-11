@@ -178,31 +178,6 @@ We use OSBAP-provided characteristics, adjust their score range, prepare risk-ad
 \source{OSBAP October 2024 feature file; FEATURE\_MAP in ml\_osbap.py}
 \end{frame}
 
-\begin{frame}{Bond volatility: two years versus up to three}
-\footnotesize
-\textbf{Bond return volatility} means how much a bond's monthly returns vary.
-
-
-{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YY@{}}
-\toprule
-Source & How the feature is described \\
-\midrule
-Kelly paper & Look back over 24 months: two years of bond returns. \\
-OSBAP methods & Look back over up to 36 months: three years. The calculation can start with 12 available monthly returns. \\
-What our code uses & The finished OSBAP score. We have not recalculated Kelly's 24-month version. \\
-\bottomrule
-\end{tabularx}}
-
-\begin{block}{What this means}
-We follow the IPCA model, but use the OSBAP feature calculation. This is one reason we cannot call the experiment an exact reproduction of the paper.
-\end{block}
-These months describe the history for one feature. They are separate from the model's training window.
-
-
-\source{Kelly Appendix A, PDF p. 37; OSBAP methods Table A.5, PDF p. 84}
-\end{frame}
-
 \begin{frame}{Train/test design: the expanding window}
 \footnotesize
 \textbf{We follow the paper's expanding-window procedure:} train on the first 36 months, evaluate the next month, then add that completed month and estimate again.
@@ -229,25 +204,50 @@ We evaluate one new month at a time and stop after December 2020. This follows t
 \source{Kelly Table IV and expanding estimation; actual project chronology}
 \end{frame}
 
+\begin{frame}{Bond volatility: two years versus up to three}
+\footnotesize
+\textbf{Bond return volatility} means how much a bond's monthly returns vary.
+
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}YY@{}}
+\toprule
+Source & How the feature is described \\
+\midrule
+Kelly paper & Look back over 24 months: two years of bond returns. \\
+OSBAP methods & Look back over up to 36 months: three years. The calculation can start with 12 available monthly returns. \\
+What our code uses & The main run retains the OSBAP score. A separate local test recomputes 24- and 36-month volatility from TRACE returns. \\
+\bottomrule
+\end{tabularx}}
+
+\begin{block}{What this means}
+We follow the IPCA model, but use the OSBAP feature calculation. This is one reason we cannot call the experiment an exact reproduction of the paper.
+\end{block}
+These months describe the history for one feature. They are separate from the model's training window.
+
+
+\source{Kelly Appendix A, PDF p. 37; OSBAP methods Table A.5, PDF p. 84}
+\end{frame}
+
 \begin{frame}{Potential limitations}
 \footnotesize
 
 {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
 \begin{tabularx}{\textwidth}{@{}YY@{}}
 \toprule
-Issue & What differs or is unavailable \\
+Issue & Difference from the paper \\
 \midrule
-Exact bond sample & The paper reports 14,600 bonds, but its final bond-by-month list is not available to us. We know our 17,265 bonds, but cannot verify the exact overlap. \\
-Spread cutoff & Article: 50--2,000 basis points. Authors' public-data code: 20--2,000. Our current run follows 20--2,000. \\
-Missing early history & Table IV starts in 1999. Our usable panel begins in September 2002, so the 1999--2001 history is absent from our run. \\
+Bond sample & We do not have the paper's exact bond-by-month list, so we cannot select the identical sample. \\
+Spread cutoff & Paper: 50--2,000 basis points. Authors' public-data code: 20--2,000. Our run uses 20--2,000. \\
+Early history & Paper Table IV: 1999--2020. Ours: September 2002--December 2020, so testing starts later. \\
+Volatility lookback & Paper: 24 months. OSBAP: up to 36 months. Matched-sample tests: individual-bond Total R$^2$ changed by less than 0.07 percentage points. \\
+Underlying measurements & Paper: ICE bond returns, spreads and durations. Ours: TRACE returns and OSBAP scores. Inputs for company earnings, profitability and leverage are not matched. \\
 \bottomrule
 \end{tabularx}}
+\textbf{Similar performance does not establish an identical-data replication.} Only the volatility-window difference has been tested separately here.
 
-\begin{block}{What remains unknown}
-We cannot tell how much each mismatch changes performance. Similar R$^2$ alone cannot establish that the original empirical experiment was reproduced.
-\end{block}
 
-\source{Kelly §II / Table IV; author JF2\_pubdata.m; local sample audit}
+\source{Kelly §II, Appendix A and Table IV; author public-data code; local data and volatility experiment}
 \end{frame}
 
 \begin{frame}{Instrumented Principal Component Analysis}
@@ -295,70 +295,28 @@ Multiply each factor return by the bond's exposure and add the five contribution
 \source{Paper Eq. (1); supplied Phase 1 deck}
 \end{frame}
 
-\begin{frame}{A numerical example of a factor and exposure}
-\footnotesize
-For illustration, suppose there are two factors rather than five.
-
-
-{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YY@{}}
-\toprule
-Bond input / model output & Example \\
-\midrule
-Shared factor returns for this month & Factor 1: +1.0\% \textperiodcentered{} Factor 2: -0.4\% \\
-Bond's exposures, generated from its characteristics & Factor 1 exposure: 1.2 \textperiodcentered{} Factor 2 exposure: 0.5 \\
-Fitted bond return & 1.2 $\times$ 1.0\% + 0.5 $\times$ (-0.4\%) = 1.0\% \\
-\bottomrule
-\end{tabularx}}
-
-\begin{block}{Where does a factor return come from?}
-Given the exposures, regress that month's realized bond returns on those exposures. The regression slopes are the factor returns. Given the factor returns, a pooled regression updates Gamma.
-\end{block}
-The numerical example explains the mechanism. It is not an empirical observation or a forecast.
-
-
-\source{Supplied Phase 1 deck, matrix example and factor explanation}
-\end{frame}
-
 \begin{frame}{Estimating the model}
 \footnotesize
 \textbf{Ordinary least squares (OLS)} chooses regression coefficients to minimize squared errors. IPCA alternates two OLS problems, called \textbf{alternating least squares (ALS)}.
 
 
 {\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YY@{}}
+\begin{tabularx}{\textwidth}{@{}p{0.28\textwidth}Y@{}}
 \toprule
 Step & Calculation \\
 \midrule
-1. Start with factor estimates & Use a singular value decomposition of characteristic-weighted return information. \\
-2. Hold factors fixed & Pool bond-month observations and regress returns on every characteristic $\times$ factor combination to update Gamma. \\
-3. Hold Gamma fixed & For each month, regress returns on the current exposures to update that month's factors. \\
+1. Initialize Gamma and factors & Use singular value decomposition (SVD) of the characteristic-weighted return matrix X. Keep the first five components:
+\[\Gamma^{(0)}=U_5,\qquad F^{(0)}=\Sigma_5 V_5^{\top}\]
+ \\
+2. Hold Gamma fixed & For each month, regress returns on the current exposures to update that month's factors. \\
+3. Hold factors fixed & Pool bond-month observations and regress returns on every characteristic $\times$ factor combination to update Gamma. \\
 4. Repeat and normalize & Rotate the estimates to a consistent scale without changing fitted returns. Stop when the largest parameter change is below 0.0001. \\
 \bottomrule
 \end{tabularx}}
-With 30 instruments and five factors, Gamma has 150 coefficients. Our implementation aggregates regression information by month to reduce memory use. All 184 expanding estimates converged, with at most 140 iterations.
+Gamma has 30 $\times$ 5 = 150 coefficients. All 184 expanding estimates converged; the maximum was 140 iterations.
 
 
-\source{Paper §I; original MATLAB ALS; saved numerical checks}
-\end{frame}
-
-\begin{frame}{What do the model's coefficients mean?}
-\footnotesize
-
-{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YYY@{}}
-\toprule
-Quantity & Meaning & Is it an investment allocation? \\
-\midrule
-Gamma coefficient & One characteristic's contribution to exposure to one latent factor. There are 30 $\times$ 5 = 150 entries at five factors. & No. Entries need not sum to one. \\
-Bond beta & A weighted sum of characteristic scores using Gamma. It weights each factor return when fitting that bond's return. & It is a factor exposure, not an amount of money invested. \\
-Managed-portfolio weight & The characteristic score divided by the number of bonds. It mechanically combines bond returns. & It is a separate weighting rule. \\
-\bottomrule
-\end{tabularx}}
-A coefficient's sign depends on the chosen factor direction. A large absolute Gamma entry is not automatically causal importance or a direct expected-return effect.
-
-
-\source{IPCA equations; final training-window coefficient snapshot}
+\source{Kelly §I, p. 8, footnote 6; local implementation and convergence checks}
 \end{frame}
 
 \begin{frame}{Distribution of the 150 Gamma coefficients}
@@ -396,24 +354,24 @@ The coefficients come from training through November 2020; the bond characterist
 \source{K=5 final-window Gamma applied to December test observations}
 \end{frame}
 
-\begin{frame}{What are individual bonds and managed portfolios?}
+\begin{frame}{Managed portfolios: actual versus fitted returns}
 \footnotesize
-
-{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YYY@{}}
-\toprule
-Evaluation unit & Definition & Number in our test panel \\
-\midrule
-Individual bonds & Each row is one bond's return in one month. Its characteristics generate its own five exposures. & 609,202 bond-month observations. \\
-Characteristic-managed portfolios & Each month, weight the bond returns using one characteristic score and average across available bonds. Positive scores receive positive weights and negative scores negative weights. & 29 characteristic-weighted return series plus one constant-weighted series = 30 portfolios. \\
-\bottomrule
-\end{tabularx}}
-
-\[x_{l,t+1}=\frac{1}{N_t}\sum_{i=1}^{N_t}z_{i,t,l}r_{i,t+1}\]
-These portfolios summarize return patterns across many bonds. Averaging diversifies bond-specific noise, so their fit can be much higher. \textbf{Thirty portfolios still use the same five-factor model.}
+\textbf{A managed portfolio combines many bond returns using one characteristic's scores as weights.}
 
 
-\source{Paper Eq. (4); managed\_predictions implementation}
+\begin{itemize}
+\item First obtain each bond's fitted return from the model.
+\item Choose one characteristic, such as duration. Multiply each bond's actual return by its duration score, then average across bonds.
+\item Apply exactly the same weights and averaging to the fitted returns. Compare the two portfolio return series.
+\end{itemize}
+
+\[x_{l,t+1}=\frac{1}{N_{t+1}}\sum_i z_{i,t,l}r_{i,t+1},\qquad \hat{x}_{l,t+1}=\frac{1}{N_{t+1}}\sum_i z_{i,t,l}\hat{r}_{i,t+1}\]
+\textbf{Same bonds, same feature weights; only actual versus fitted returns differ.} N is the number of eligible bonds. Divide by N, not by the sum of weights.
+
+Repeat separately for each of the \textbf{29 characteristics}, then add one equal-weight portfolio: \textbf{30 portfolios, each with actual and fitted returns.} These are aggregated returns, not new features.
+
+
+\source{Paper Eq. (4); paper.py managed\_predictions}
 \end{frame}
 
 \begin{frame}{Total R$^2$: fit across all bond-months}
@@ -590,40 +548,20 @@ Forecast R$^2$ stays near zero: -0.073\% at five factors and +0.145\% at ten. Ch
 \source{New factor-count sensitivity; identical test rows and dates}
 \end{frame}
 
-\begin{frame}{Other models used for comparison}
-\footnotesize
-
-{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}YYY@{}}
-\toprule
-Model & Meaning & Current project status \\
-\midrule
-Bond-market factor & One observed return series: the equal-weight return of bonds in the sample. & Completed on a common test sample. \\
-Equity Fama--French five-factor model & Market, size, value, profitability and investment stock factors. & Completed using an official current data vintage. \\
-Bai--Bali--Wen bond-factor model & Bond market, downside-risk, credit-risk and liquidity factors. & Original-vintage factors are not yet available. \\
-Other paper exercises & Size--maturity and industry portfolios, statistical tests and investment-cost analysis. & The complete set of exhibits has not been reproduced. \\
-\bottomrule
-\end{tabularx}}
-Our common-sample Total R$^2$: \textbf{bond market 25.85\%}, \textbf{equity five factors -4.52\%}, \textbf{IPCA 36.09\%}. All use 277,255 test observations, September 2005--December 2019. This is a smaller sample than the headline run.
-
-
-\source{Paper §IV; project common-sample benchmark audit}
-\end{frame}
-
-\begin{frame}{Replication status}
+\begin{frame}{Conclusion}
 \footnotesize
 
 \begin{itemize}
-\item \textbf{Implemented:} five-factor IPCA, expanding training, 29 OSBAP predictors, individual-bond and characteristic-portfolio fit, and selected observed-factor comparisons.
-\item \textbf{Known data differences:} TRACE-based return target, vendor analytics, upstream missing-value filling, later sample start and several feature definitions.
-\item \textbf{Still to establish:} raw feature equivalence, the original ICE return experiment and the remaining paper exhibits.
+\item \textbf{Method:} we replicate five-factor IPCA with 29 characteristic scores, using alternating least squares and monthly expanding training.
+\item \textbf{Data:} we apply the method to OSBAP features and TRACE-based returns. The sample and some feature constructions differ from the original ICE data.
+\item \textbf{Result:} individual-bond Total R$^2$ is 47.84\%, compared with 50.7\% in the paper. These statistics measure return fit.
 \end{itemize}
 
-\begin{block}{Conclusion}
-The project reproduces the main modeling approach on an alternative dataset. Pooled return fit is broadly comparable, but the full experiment and all reported results are not identical.
+\begin{block}{Main conclusion}
+We replicate the paper's IPCA modeling approach using alternative bond data.
 \end{block}
 
-\source{Project audits; Paper Table IV and benchmark sections}
+\source{Kelly, Palhares and Pruitt (2023), Table IV; project numerical and data audits}
 \end{frame}
 
 \begin{frame}{Appendix: all four metrics}

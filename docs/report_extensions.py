@@ -55,8 +55,8 @@ def extend_report(slides,features,table,text,bullet,block,equation):
     volatility=page('Bond volatility: two years versus up to three',text('<b>Bond return volatility</b> means how much a bond’s monthly returns vary.')+table(['Source','How the feature is described'],[
         ['Kelly paper','Look back over 24 months: two years of bond returns.'],
         ['OSBAP methods','Look back over up to 36 months: three years. The calculation can start with 12 available monthly returns.'],
-        ['What our code uses','The finished OSBAP score. We have not recalculated Kelly’s 24-month version.']
-    ])+block('What this means','We follow the IPCA model, but use the OSBAP feature calculation. This is one reason we cannot call the experiment an exact reproduction of the paper.')+text('These months describe the history for one feature. They are separate from the model’s training window.'),'Kelly Appendix A, PDF p. 37; OSBAP methods Table A.5, PDF p. 84',notes='This single example explains the input limitation without requiring the audience to understand five separate financial indicators. The difference is documented in the two methods descriptions. We have not established its individual contribution to main-sample R-squared. The complete five-feature comparison, its source references and the VIX wording caveat remain in the appendix.')
+        ['What our code uses','The main run retains the OSBAP score. A separate local test recomputes 24- and 36-month volatility from TRACE returns.']
+    ])+block('What this means','We follow the IPCA model, but use the OSBAP feature calculation. This is one reason we cannot call the experiment an exact reproduction of the paper.')+text('These months describe the history for one feature. They are separate from the model’s training window.'),'Kelly Appendix A, PDF p. 37; OSBAP methods Table A.5, PDF p. 84',notes='This single example explains the input limitation without requiring the audience to understand five separate financial indicators. The difference is documented in the two methods descriptions. A separate matched-sample TRACE test found less than 0.07 percentage points difference in individual-bond Total R-squared between 24 and 36 months; this is not an original ICE reconstruction. The complete five-feature comparison, its source references and the VIX wording caveat remain in the appendix.')
     differences['title']='Appendix: evidence for five feature flags'
     differences['kind']='appendix'
     where=locate('Instrumented Principal Component Analysis');slides[where:where]=[overview,volatility]
@@ -81,7 +81,7 @@ def extend_report(slides,features,table,text,bullet,block,equation):
     betas=page('Distribution of bond exposures in December 2020',table(['Factor','5% point','Middle value (median)','95% point'],[
         [str(j+1),*[f'{v:.3f}' for v in (q[0],q[2],q[4])]] for j,q in enumerate(coeff['beta_quantiles'])
     ])+text(f'These are the exposures of <b>{coeff["test_bonds"]:,} bonds</b> in one month. For each factor, 90% of bond exposures lie between the 5% and 95% points.')+text('The coefficients come from training through November 2020; the bond characteristics come from that formation month. Negative exposure means an opposite response to that factor. These values are not portfolio percentages.'),'K=5 final-window Gamma applied to December test observations',notes='Using one month avoids pooling labels from rotating factor models. The table summarizes beta, which differs across bonds even though they share Gamma.')
-    where=locate('Train/test design: the expanding window')+1;slides[where:where]=[coef_definition,hist,betas]
+    where=locate('Train/test design: the expanding window')+1;slides[where:where]=[hist,betas]
     # Keep the four metric explanations before the experiment table.
     rows=[]
     for run in sweep['runs']:
@@ -99,15 +99,24 @@ def extend_report(slides,features,table,text,bullet,block,equation):
     allmetrics=page('Appendix: factor-count comparison metrics',table(['Factors','Total R²','Time-series R²','Cross-sectional R²','Relative pricing error'],full_rows)+text('All statistics refer to the same individual-bond test panel and article-formula aggregation. Lower relative pricing error is better; higher R² is better.'),'New 1–10 factor sensitivity; factor_sweep_summary.json',kind='appendix numeric')
     slides[appendix:appendix]=[differences]+details+[extra,allmetrics]
     training=slides.pop(locate('Train/test design: the expanding window'))
-    limitations=page('Potential limitations',table(['Issue','What differs or is unavailable'],[
-        ['Exact bond sample','The paper reports 14,600 bonds, but its final bond-by-month list is not available to us. We know our 17,265 bonds, but cannot verify the exact overlap.'],
-        ['Spread cutoff','Article: 50–2,000 basis points. Authors’ public-data code: 20–2,000. Our current run follows 20–2,000.'],
-        ['Missing early history','Table IV starts in 1999. Our usable panel begins in September 2002, so the 1999–2001 history is absent from our run.']
-    ])+block('What remains unknown','We cannot tell how much each mismatch changes performance. Similar R² alone cannot establish that the original empirical experiment was reproduced.'),'Kelly §II / Table IV; author JF2_pubdata.m; local sample audit',notes='We know the identifiers in our own sample. The unavailable item is the original final month-by-month selection, so an exact overlap check cannot be done. The public-data preprocessor’s 20-basis-point floor does not prove that the original ICE experiment used 20. Our usable panel also lacks January–August 2002 and consequently starts out-of-sample evaluation later. These are data-comparison limits, not a measured percentage of correct or incorrect implementation. Numerical estimator checks have passed, while matched-input empirical replication remains unestablished.')
+    limitations=page('Potential limitations',table(['Issue','Difference from the paper'],[
+        ['Bond sample','We do not have the paper’s exact bond-by-month list, so we cannot select the identical sample.'],
+        ['Spread cutoff','Paper: 50–2,000 basis points. Authors’ public-data code: 20–2,000. Our run uses 20–2,000.'],
+        ['Early history','Paper Table IV: 1999–2020. Ours: September 2002–December 2020, so testing starts later.'],
+        ['Volatility lookback','Paper: 24 months. OSBAP: up to 36 months. Matched-sample tests: individual-bond Total R² changed by less than 0.07 percentage points.'],
+        ['Underlying measurements','Paper: ICE bond returns, spreads and durations. Ours: TRACE returns and OSBAP scores. Inputs for company earnings, profitability and leverage are not matched.']
+    ])+text('<b>Similar performance does not establish an identical-data replication.</b> Only the volatility-window difference has been tested separately here.'),'Kelly §II, Appendix A and Table IV; author public-data code; local data and volatility experiment',notes='ICE means Intercontinental Exchange; TRACE means Trade Reporting and Compliance Engine; OSBAP means Open Source Bond Asset Pricing. EBITDA means earnings before interest, taxes, depreciation and amortization. EBITDA and other issuer accounts should not all be attributed to ICE: they are accounting inputs used in constructing characteristics. OSBAP is a research-data source that also uses ICE-derived inputs, not a wholly independent raw vendor. We have supplied scores rather than all original raw inputs. The authors’ public-data preprocessor uses a 20-basis-point floor; this does not establish the floor used in their original ICE experiment. The local 24-minus-36 Total R² differences were −0.0058 percentage points with minimum 24 valid returns and −0.0602 with minimum 12, each on a fixed common sample. Source and ranking choices also differ from the supplied score. These runs do not quantify the effect of the other mismatches.')
     before_model=locate('Instrumented Principal Component Analysis')
     slides[before_model:before_model]=[training,limitations]
     slides[1]['body']=bullet('Data selection and return preparation','Feature inputs and comparison with the paper','Expanding training and monthly testing','Potential limitations','Instrumented Principal Component Analysis and coefficients','Performance and the one-to-ten factor experiment')
     for slide in slides:
         for field in ['body','notes','source']:
             slide[field]=slide[field].replace('supplier-prepared','OSBAP-prepared').replace('supplier’s','OSBAP’s').replace('Supplier’s','OSBAP’s').replace('The supplier','OSBAP').replace('the supplier','OSBAP').replace('supplier','OSBAP').replace('Provider','OSBAP').replace('provider','OSBAP').replace('The OSBAP’s','OSBAP’s').replace('the OSBAP’s','OSBAP’s')
+    # Keep the training design before the volatility example.
+    i=locate('Bond volatility: two years versus up to three')
+    j=locate('Train/test design: the expanding window')
+    assert (i,j)==(9,10)
+    slides[i],slides[j]=slides[j],slides[i]
+    # Omit the comparison page from the main presentation.
+    slides.pop(locate('Other models used for comparison'))
     return slides

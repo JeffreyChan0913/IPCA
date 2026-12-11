@@ -1,0 +1,130 @@
+{
+  "description": "Frozen local OSBAP adaptation; reproduces this project, not proprietary ICE results.",
+  "created": "2026-12-11",
+  "python": "3.11",
+  "tested_python": "3.11.13",
+  "packages": {
+    "numpy": "1.26.4",
+    "pandas": "2.1.1",
+    "scipy": "1.11.4",
+    "pyarrow": "14.0.2",
+    "duckdb": "2.0.0"
+  },
+  "absolute_metric_tolerance": 1e-06,
+  "sample": {
+    "panel_rows": 690341,
+    "panel_bonds": 17265,
+    "panel_months": 220,
+    "first_panel_month": "2002-09-30",
+    "last_panel_month": "2020-12-31",
+    "initial_training_rows": 81139,
+    "initial_training_months": 36,
+    "test_rows": 609202,
+    "test_months": 184,
+    "first_test_month": "2005-09-30",
+    "last_test_month": "2020-12-31",
+    "managed_rows": 5520,
+    "managed_series": 30
+  },
+  "inputs": {
+    "ml_features": {
+      "path": "../data/OSBAP_ML_Panel_Oct_2024.pkl",
+      "bytes": 3344235193,
+      "sha256": "9db1ed027218980c1e529c6a8dfd30817284077e3a5efd969ce3c6a3182dcfb5",
+      "source_url": "https://openbondassetpricing.com/wp-content/uploads/2024/10/OSBAP_ML_Panel_Oct_2024.zip",
+      "extract_member_basename": "OSBAP_ML_Panel_Oct_2024.pkl"
+    },
+    "monthly_returns": {
+      "path": "external/main_panel_2025.parquet",
+      "bytes": 1246586875,
+      "sha256": "179aec2da58deae5e5bed4ecb324f1fc479a3203f6843b3dcd2a72854cedb793",
+      "source_url": "https://openbondassetpricing.com/wp-content/uploads/2026/01/osbap_main_data_2025_public_beta.zip",
+      "extract_member_basename": "main_panel_2025.parquet"
+    },
+    "ff5": {
+      "path": "external/F-F_Research_Data_5_Factors_2x3_CSV.zip",
+      "bytes": 11971,
+      "sha256": "17d7a575e71d6764a70ddec3f8d887756c0eebf3a60f64d6ba95d2adde3fed26",
+      "source_url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_5_Factors_2x3_CSV.zip",
+      "extract_member_basename": null
+    }
+  },
+  "metrics": {
+    "paper_text": {
+      "individual_bonds": {
+        "total_r2": 0.4783614866402489,
+        "time_series_r2": 0.35708838453840147,
+        "cross_section_r2": 0.2941851756671488,
+        "relative_pricing_error": 0.6412879609327312,
+        "rows": 609202,
+        "months": 184,
+        "assets": 14997,
+        "supplemental_forecast_r2": -0.000727618981137601
+      },
+      "managed_portfolios": {
+        "total_r2": 0.9907334406808688,
+        "time_series_r2": 0.8764167855855456,
+        "cross_section_r2": 0.9612681954414827,
+        "relative_pricing_error": 0.049574636301682296,
+        "rows": 5520,
+        "months": 184,
+        "assets": 30,
+        "supplemental_forecast_r2": -0.008531622639241787
+      }
+    },
+    "author_code": {
+      "individual_bonds": {
+        "total_r2": 0.4783614866402489,
+        "time_series_r2": 0.4075046097636042,
+        "cross_section_r2": 0.3091925589700293,
+        "relative_pricing_error": 0.43425745855315034,
+        "rows": 609202,
+        "months": 184,
+        "assets": 7128,
+        "supplemental_forecast_r2": -0.000727618981137601
+      },
+      "managed_portfolios": {
+        "total_r2": 0.9907334406808688,
+        "time_series_r2": 0.8764167855855456,
+        "cross_section_r2": 0.9612681954414827,
+        "relative_pricing_error": 0.04957463630168231,
+        "rows": 5520,
+        "months": 184,
+        "assets": 30,
+        "supplemental_forecast_r2": -0.008531622639241787
+      }
+    }
+  },
+  "benchmarks": {
+    "MKT": {
+      "total_r2": 0.25854393731844716,
+      "time_series_r2": 0.32505226163189527,
+      "cross_section_r2": 0.21184620069803767,
+      "relative_pricing_error": 0.4509872027068456,
+      "rows": 277255,
+      "months": 172,
+      "assets": 2836,
+      "supplemental_forecast_r2": 0.002258833537357119
+    },
+    "FF": {
+      "total_r2": -0.04521716584510216,
+      "time_series_r2": -0.0722293815413956,
+      "cross_section_r2": -0.18322386962458417,
+      "relative_pricing_error": 0.61630712971178,
+      "rows": 277255,
+      "months": 172,
+      "assets": 2836,
+      "supplemental_forecast_r2": -0.001593328675628669
+    },
+    "IPCA": {
+      "total_r2": 0.36090007048337747,
+      "time_series_r2": 0.38871952397165105,
+      "cross_section_r2": 0.2815136605618656,
+      "relative_pricing_error": 0.3073844728312373,
+      "rows": 277255,
+      "months": 172,
+      "assets": 2836,
+      "supplemental_forecast_r2": 0.0037984128356218783
+    }
+  }
+}
