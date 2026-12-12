@@ -21,14 +21,24 @@ Use an existing Python **3.11** environment; the recorded run used **3.11.13**. 
 
 The default uses six numerical threads. The feature loader reads the full 3.34 GB pickle into memory before selecting columns; this step is not a streaming reader. Allow RAM for that DataFrame and the prepared panel, plus disk space for the inputs and derived files. The optional benchmark regressions can take longer than the headline fit.
 
-### 2. Required input snapshots
+### 2. Download the two data files
 
-Download the archives from the links below and extract the named files. Preserve the snapshot versions: a newer release can change the sample and results. Observe each source's access and redistribution terms.
+The project data snapshots are shared here:
 
-| Input | Snapshot / source | Required extracted file | Size |
+| Data | Download | Save as | Expected size |
 |---|---|---|---:|
-| Ranked feature panel | [OSBAP October 2024 ML panel](https://openbondassetpricing.com/wp-content/uploads/2024/10/OSBAP_ML_Panel_Oct_2024.zip) | `../data/OSBAP_ML_Panel_Oct_2024.pkl` | 3,344,235,193 bytes |
-| Monthly returns and raw duration/spread | [OSBAP 2025 monthly public-beta archive](https://openbondassetpricing.com/wp-content/uploads/2026/01/osbap_main_data_2025_public_beta.zip) | `external/main_panel_2025.parquet` | 1,246,586,875 bytes |
+| Monthly bond returns, duration and credit spread | [Google Drive: main panel](https://drive.google.com/file/d/1IWLq-M91mWZ4_QIe3VUV8Wqwi1BuB7nK/view?usp=share_link) | `external/main_panel_2025.parquet` | 1,246,586,875 bytes |
+| The 29 precomputed characteristic scores | [Google Drive: October 2024 feature panel](https://drive.google.com/file/d/1--alPADFGOYAV3_BKY1rxI1Y2czwiPdu/view?usp=sharing) | `../data/OSBAP_ML_Panel_Oct_2024.pkl` | 3,344,235,193 bytes |
+
+Open each Google Drive link and use **Download**. From the cloned repository root, create the destination folders:
+
+```bash
+mkdir -p ../data external
+```
+
+Save or move each downloaded file to its destination above. Use the filenames exactly as shown, including capitalization and extensions. Do not save a Drive preview page as the data file. If Drive requests access, ask the owner to enable access for your account or for anyone with the link.
+
+The shared files are the project owner’s download locations for these inputs. The checksum command below checks whether your actual download matches the recorded input. The original sources are the [October 2024 OSBAP machine-learning archive](https://openbondassetpricing.com/wp-content/uploads/2024/10/OSBAP_ML_Panel_Oct_2024.zip) and the [2025 monthly public-beta archive](https://openbondassetpricing.com/wp-content/uploads/2026/01/osbap_main_data_2025_public_beta.zip). Preserve these versions when reproducing the reported values.
 
 The `../data/` folder is beside the cloned repository; `external/` is inside it:
 
@@ -45,7 +55,7 @@ parent/
 
 If the feature file is elsewhere, add `--ml-input /path/to/OSBAP_ML_Panel_Oct_2024.pkl` to the input-check and run commands. No code edit is needed. Only use a trusted provider pickle; the project reader restricts the inspected serialization helpers.
 
-[reproduction_reference.json](reproduction_reference.json) records full SHA-256 hashes, file sizes, dependency versions, sample counts and full-precision expected metrics. The checker hashes the actual input files. If a source link disappears or its contents change, the exact snapshot must be obtained from an authorized archive. The manifest can detect a replacement; it cannot recover an unavailable file. We do not distribute these datasets in the repository.
+[reproduction_reference.json](reproduction_reference.json) records full SHA-256 hashes, file sizes, dependency versions, sample counts and full-precision expected metrics. The checker hashes the actual input files. If a source link disappears or its contents change, the exact snapshot must be obtained from an authorized archive. The manifest can detect a replacement; it cannot recover an unavailable file. Data downloads are hosted separately from the Git repository. The shared files retain their original sources and applicable usage terms.
 
 ### 3. Check, run and verify
 
@@ -69,7 +79,29 @@ python reproduce.py --verify
 
 This recalculates metrics from saved predictions and checks portfolio aggregation; it does not re-estimate or recheck raw input provenance. That distinction is recorded in the check report. Repeated `--run` calls can reuse valid completed checkpoints. Use a new checkout, or move existing `data/ml_osbap/` and `results/ml_osbap/` aside, to force a cache-free rerun. Keep old outputs if comparing experiments.
 
-### 4. Expected sample and numerical values
+### 4. Load and inspect the prepared data
+
+You do not need to load the raw files manually before running `reproduce.py --run`. The pipeline reads the feature pickle through `ml_osbap.load_features`, reads the monthly Parquet through `ml_osbap.read_monthly`, aligns formation-month features with next-month returns, and writes the model-ready dataset.
+
+After the run, load that dataset in Python:
+
+```python
+import pandas as pd
+import paper_config
+
+panel = pd.read_parquet("data/ml_osbap/model_panel.parquet")
+print(panel.shape)
+print(panel[["bond_id", "formation_date", "date", "return"]].head())
+
+# Exactly the instrument order used by the main estimator:
+features = panel[paper_config.instruments("author_code")]
+target = panel["return"]
+print(features.shape)  # (690341, 30): 29 scores plus a constant
+```
+
+Each row is one bond in one return month. `formation_date` is the feature month, `date` is the following return month, and `return` is the scaled monthly credit excess return used as the target. The fitted returns are in `results/ml_osbap/paper_predictions.parquet`, not in the input panel. Use the expanding-window experiment below or the reproduction runner to preserve the time-based evaluation instead of fitting all rows together.
+
+### 5. Expected sample and numerical values
 
 | Quantity | Expected value |
 |---|---:|
@@ -97,7 +129,7 @@ Higher R² is better; lower relative pricing error is better. The managed portfo
 
 The machine-readable check contains both profiles under `outputs.metrics`. The production `paper_metrics.json` uses the public-code profile; it is not the article-aggregation comparison table above.
 
-### 5. Output locations
+### 6. Output locations
 
 | File | Contents |
 |---|---|
@@ -132,13 +164,21 @@ The [official Fama–French download](https://mba.tuck.dartmouth.edu/pages/facul
 
 The observable-factor comparison uses a smaller common evaluation sample: **277,255 observations over 172 months**, through December 2019. Its Total R² values are approximately **25.8544%** for the bond-market factor, **−4.5217%** for equity Fama–French factors and **36.0900%** for IPCA. These are not the full-panel 47.8361% result. The Bai–Bali–Wen factor comparison and the complete original paper's additional portfolio/investment exercises remain unavailable or unfinished.
 
-## Optional one-to-ten factor experiment
+## Run the factor-count experiment
 
-After reproducing the main run:
+After `python reproduce.py --run` has prepared and checked the data, compare one through ten latent factors:
 
 ```bash
 python factor_sweep.py --workers 6
 python summarize_factor_sweep.py
+```
+
+The experiment loads `data/ml_osbap/model_panel.parquet` automatically. Monthly checkpoints, predictions and diagnostics for each factor count are written under `results/factor_sweep/K01/` through `K10/`. `summarize_factor_sweep.py` requires all ten completed runs and updates the aggregate summaries in `docs/`.
+
+To run only the five-factor version on an already prepared model panel:
+
+```bash
+python factor_sweep.py --factors 5 --workers 1
 ```
 
 The sweep holds the same observations fixed. Individual-bond Total R² is approximately 40.98% at one factor, 47.84% at five and 50.07% at ten. This is a sensitivity exercise on an already used test sample, not an independent factor-count selection test. See [factor-count results](docs/factor_count_experiment.md). The summary command updates aggregate documentation locally.

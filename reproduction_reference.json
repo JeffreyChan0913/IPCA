@@ -32,14 +32,16 @@
       "bytes": 3344235193,
       "sha256": "9db1ed027218980c1e529c6a8dfd30817284077e3a5efd969ce3c6a3182dcfb5",
       "source_url": "https://openbondassetpricing.com/wp-content/uploads/2024/10/OSBAP_ML_Panel_Oct_2024.zip",
-      "extract_member_basename": "OSBAP_ML_Panel_Oct_2024.pkl"
+      "extract_member_basename": "OSBAP_ML_Panel_Oct_2024.pkl",
+      "shared_download_url": "https://drive.google.com/file/d/1--alPADFGOYAV3_BKY1rxI1Y2czwiPdu/view?usp=sharing"
     },
     "monthly_returns": {
       "path": "external/main_panel_2025.parquet",
       "bytes": 1246586875,
       "sha256": "179aec2da58deae5e5bed4ecb324f1fc479a3203f6843b3dcd2a72854cedb793",
       "source_url": "https://openbondassetpricing.com/wp-content/uploads/2026/01/osbap_main_data_2025_public_beta.zip",
-      "extract_member_basename": "main_panel_2025.parquet"
+      "extract_member_basename": "main_panel_2025.parquet",
+      "shared_download_url": "https://drive.google.com/file/d/1IWLq-M91mWZ4_QIe3VUV8Wqwi1BuB7nK/view?usp=share_link"
     },
     "ff5": {
       "path": "external/F-F_Research_Data_5_Factors_2x3_CSV.zip",
