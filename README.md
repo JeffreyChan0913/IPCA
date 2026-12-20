@@ -216,6 +216,31 @@ python factor_sweep.py --factors 5 --workers 1
 
 The sweep holds the same observations fixed. Individual-bond Total R² is approximately 40.98% at one factor, 47.84% at five and 50.07% at ten. This is a sensitivity exercise on an already used test sample, not an independent factor-count selection test. See [factor-count results](docs/factor_count_experiment.md). The summary command updates aggregate documentation locally.
 
+## Uncertainty-aware factor selection
+
+[Read the results and figures](docs/selection/README.md) · [Standalone HTML download](https://raw.githubusercontent.com/JeffreyChan0913/IPCA/main/docs/selection/report.html) · [Metrics](docs/selection/metrics.json)
+
+This experiment adapts [Engel et al. (2025)](https://arxiv.org/abs/2511.17462v1) to monthly IPCA estimates. Chronos choosing five of ten factors achieved forecast R² of 1.546%, compared with 1.011% for an adaptive count. The original five-factor fit had forecast R² of −0.073%. Portfolio results use the matched return panel and remain retrospective simulations.
+
+After the headline run, install the optional packages in your existing Python 3.11 environment. The commands below use a pinned public Chronos-Bolt Base checkpoint (about 783 MiB). Run them from the repository root. If the complete factor sweep already exists, skip the factor sweep command.
+
+```bash
+python -m pip install -r requirements-selection.txt
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+python factor_sweep.py --factors 5 10 --workers 2
+mkdir -p external/chronos-bolt-base
+for file in config.json model.safetensors; do
+  curl -fLsS "https://huggingface.co/amazon/chronos-bolt-base/resolve/64e60f42d25e2774fb7b95e1f6ea8d9999d6dcd3/$file" -o "external/chronos-bolt-base/$file" || exit 1
+done
+echo '31f875483a3215bc6880a0837ea608a13ce55f88ad90538c3cdd0b29aeb60b36  external/chronos-bolt-base/model.safetensors' | shasum -a 256 -c -
+python selection_forecasts.py
+python factor_selection.py
+python selection_report.py
+python -m unittest discover
+```
+
+Forecasts are cached by method under `results/selection/`. The same directory holds monthly strategy returns, factor removals and matched controls in `monthly.csv`, `slots.csv` and `controls.csv`. The report builder writes Markdown, self-contained HTML, figures and aggregate scores to `docs/selection/`. Results can vary slightly across numerical libraries and processors.
+
 ## Presentation
 
 Open the [HTML presentation](docs/replication_report.html), select presentation mode, and use arrow keys. Press `N` for speaker notes. The [PDF](docs/replication_report.pdf) and [editable LaTeX](docs/replication_report.tex) use the supplied Madrid/dolphin template.
