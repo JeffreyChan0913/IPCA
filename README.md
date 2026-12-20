@@ -152,6 +152,39 @@ The feature lookback and model-training window are different settings: the suppl
 
 Do not use bare `python run.py` to reproduce these numbers: its default is the strict `paper` profile, which requires verified canonical inputs that are not included. The underlying preparation command for this adaptation is `python run.py --revision ml_osbap --stage features`. The full legacy entry point `python run.py --revision ml_osbap --stage all` additionally runs the observable-factor comparisons below.
 
+## Return dates and missing exits
+
+Run `python reproduce.py --run` to rebuild the sample. The `timing` section of
+`results/ml_osbap/sample_audit.json` counts candidate bond-months before requiring
+a subsequent return. Several diagnostic counts can refer to the same row.
+`python reproduce.py --verify` also checks the dates in a saved panel.
+
+A return must start in the formation month **after** the recorded signal day
+(`sig_dt`) and end in the following month. With dates alone we exclude same-day
+starts. A Thursday signal followed by a Friday start qualifies even if the month
+ends on Saturday. We reject an invalid return in full because changing its start
+date without repricing would keep the original profit or loss.
+
+| Check on the frozen inputs | Bond-months |
+|---|---:|
+| Eligible using formation information alone | 732,082 |
+| No matching next-month row | 41,741 |
+| Matched returns starting before or on the recorded signal day | 0 |
+| Additional rows removed by the date checks | 0 |
+| Retained for replication | 690,341 |
+| Of those, Friday starts immediately before a weekend month-end | 133,767 |
+
+The five-factor run retained all 609,202 test observations. Forecast R² stayed
+at −0.0728%. The 41,741 missing rows were already outside the replication.
+Their returns are unknown. We do not assign zero returns or infer default.
+
+The recorded signal day does not establish when all 29 inputs became available.
+The monthly files lack timestamped quotes and a confirmed executable price.
+Unknown timing fields appear as null in the audit. Before reporting a trading
+strategy, track every formation holding through exit or default, define how
+missing exits are valued, and reprice from the first executable price after
+all inputs became available. Report stale quotes separately from early starts.
+
 ## Optional benchmark comparisons
 
 To reproduce the saved bond-market and Fama–French five-factor comparisons, also provide `external/F-F_Research_Data_5_Factors_2x3_CSV.zip` with SHA-256 `17d7a575e71d6764a70ddec3f8d887756c0eebf3a60f64d6ba95d2adde3fed26` (11,971 bytes), then run:

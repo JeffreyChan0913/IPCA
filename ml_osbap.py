@@ -156,19 +156,55 @@ def prepare_ml_panel(scores, monthly, end=config.END, dts_multiplier=4.25):
     historical=panel.formation_signal_date.notna() & panel.formation_signal_date.le(panel.formation_date)
     realized=np.isfinite(panel[['ret_vw','tret']].to_numpy(float)).all(axis=1)
     prior_month=panel.dt_s.dt.to_period('M').eq(panel.formation_date.dt.to_period('M'))
-    endpoint=panel.dt_e.notna() & panel.dt_e.le(panel.date) & panel.dt_e.gt(panel.dt_s)
+    # Dates alone cannot establish the order of two events on the same day.
+    start=panel.dt_s.dt.normalize()
+    signal=panel.formation_signal_date.dt.normalize()
+    finish=panel.dt_e.dt.normalize()
+    endpoint=finish.gt(start) & finish.le(panel.date)
+    in_target_month=finish.gt(panel.formation_date)
+    # Freeze eligibility before conditioning on next month's prices or returns.
     duration=panel.formation_duration.ge(settings.MIN_DURATION_YEARS)
     spread=panel.formation_spread.between(.002,.20)
-    filters=[('formation_rows_in_period',np.ones(len(panel),dtype=bool)),
+    formation_filters=[('formation_rows_in_period',np.ones(len(panel),dtype=bool)),
         ('complete_29_scores',complete),('raw_formation_analytics',raw),
-        ('formation_signal_available',historical),('finite_target_return',realized),
-        ('return_previous_month_endpoint',prior_month & endpoint),
-        ('duration_at_least_quarter_year',duration),('spread_20_to_2000_bps',spread)]
+        ('formation_signal_available',historical),('duration_at_least_quarter_year',duration),
+        ('spread_20_to_2000_bps',spread)]
+    target_filters=[('return_previous_month_start',prior_month),
+        ('start_strictly_after_signal',start.gt(signal)),
+        ('end_in_target_month_after_start',endpoint & in_target_month),
+        ('finite_target_return',realized)]
     keep=np.ones(len(panel),dtype=bool)
     attrition=[]
-    for name,condition in filters:
-        before=int(keep.sum());keep &= np.asarray(condition,dtype=bool)
-        attrition.append(dict(step=name,retained=int(keep.sum()),removed=before-int(keep.sum())))
+    def apply_filters(mask, filters):
+        mask=mask.copy()
+        for name,condition in filters:
+            before=int(mask.sum())
+            mask &= np.asarray(condition,dtype=bool)
+            attrition.append(dict(step=name,retained=int(mask.sum()),removed=before-int(mask.sum())))
+        return mask
+
+    eligible=apply_filters(keep,formation_filters)
+    keep=apply_filters(eligible,target_filters)
+
+    def count(mask):
+        return int((eligible & mask).sum())
+
+    # Overlapping diagnostics, separate from the sequential attrition counts.
+    weekend=panel.formation_date.dt.weekday.ge(5)
+    friday=start.dt.weekday.eq(4) & (panel.formation_date-start).dt.days.between(1,2)
+    timing=dict(formation_candidates=int(eligible.sum()),
+        missing_next_month_row=count(panel.return_join.eq('left_only')),
+        missing_start=count(start.isna()),missing_end=count(finish.isna()),
+        missing_or_nonfinite_return=count(~realized),
+        start_before_signal=count(start.lt(signal)),start_same_day=count(start.eq(signal)),
+        end_before_signal=count(finish.lt(signal)),
+        end_on_or_before_formation_month_end=count(finish.le(panel.formation_date)),
+        calendar_only_rows=count(prior_month & endpoint & realized),
+        rejected_by_date_guard=count(prior_month & endpoint & realized &
+                                     ~(start.gt(signal) & in_target_month)),
+        friday_before_weekend_month_end_retained_before_size_screen=count(friday & weekend & keep),
+        stale_quote_count=None,first_executable_price_time=None,
+        latest_release_time_across_29_features=None)
     panel=panel.loc[keep].copy()
     sizes=panel.groupby('date').bond_id.transform('size')
     small=int(sizes.lt(30).sum())
@@ -182,7 +218,7 @@ def prepare_ml_panel(scores, monthly, end=config.END, dts_multiplier=4.25):
     panel=panel.drop(columns=['raw_join','return_join']).sort_values(['date','bond_id']).reset_index(drop=True)
     if panel.empty:
         raise ValueError('No eligible joined observations')
-    audit=dict(attrition=attrition,monthly_size_screen_removed=small,retained=len(panel),
+    audit=dict(attrition=attrition,timing=timing,monthly_size_screen_removed=small,retained=len(panel),
         months=panel.date.nunique(),bonds=panel.bond_id.nunique(),
         first_month=str(panel.date.min()),last_month=str(panel.date.max()),
         scores_complete_after_join=int(np.isfinite(panel[CHARACTERISTICS].to_numpy(float)).all(axis=1).sum()),
@@ -234,7 +270,7 @@ def run_ml(input_path, stage='all'):
             sign_flips=[],missing='Require finite released scores; provider already median-imputed. No further imputation or instrument deletion.',
             provider_imputation=PROVIDER_IMPUTATION,provider_methods_url=PROVIDER_METHODS_URL,
             target='OSBAP (ret_vw - tret) / max(formation md_dur * formation cs * 4.25, 0.25)',
-            formation='Explicit next-calendar-month target join, raw analytics from the formation month',
+            formation='Start strictly after recorded signal day in formation month. End in next month.',
             raw_analytics='OSBAP modified duration and Treasury credit spread; not ICE spread duration/OAS',
             universe='Provider ICE-index feature sample intersected with OSBAP returns and analytics screens',
             calendar='Available joint 2002+ sample, ending 2020-12 to match the paper end date',

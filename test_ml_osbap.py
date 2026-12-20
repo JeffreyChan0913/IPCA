@@ -67,6 +67,64 @@ class MLTests(unittest.TestCase):
         columns=CHARACTERISTICS+['return']
         pd.testing.assert_frame_equal(first[first.date=='2002-09-30'][columns],second[second.date=='2002-09-30'][columns])
 
+    def test_b000_cannot_earn_a_return_starting_before_the_signal(self):
+        for end in ['2002-09-30','2002-08-20']:
+            with self.subTest(end=end):
+                scores,monthly=sample_inputs()
+                row=(monthly.cusip=='B000') & (monthly.date=='2002-09-30')
+                monthly.loc[row,'dt_s']=pd.Timestamp('2002-08-19')
+                monthly.loc[row,'dt_e']=pd.Timestamp(end)
+                panel,audit=prepare_ml_panel(scores,monthly)
+                self.assertFalse(((panel.bond_id=='B000') & (panel.date=='2002-09-30')).any())
+                self.assertEqual(audit['timing']['start_before_signal'],1)
+                self.assertEqual(audit['timing']['rejected_by_date_guard'],1)
+                self.assertEqual(audit['timing']['end_before_signal'],int(end=='2002-08-20'))
+
+    def test_friday_start_before_saturday_month_end_is_valid_after_thursday_signal(self):
+        scores,monthly=sample_inputs()
+        bond=monthly.cusip=='B000'
+        monthly.loc[bond & (monthly.date=='2002-08-31'),'sig_dt']=pd.Timestamp('2002-08-29')
+        monthly.loc[bond & (monthly.date=='2002-09-30'),'dt_s']=pd.Timestamp('2002-08-30')
+        panel,audit=prepare_ml_panel(scores,monthly)
+        self.assertEqual(len(panel),93)
+        self.assertEqual(audit['timing']['friday_before_weekend_month_end_retained_before_size_screen'],1)
+
+    def test_same_day_without_reliable_times_is_excluded(self):
+        scores,monthly=sample_inputs()
+        row=(monthly.cusip=='B000') & (monthly.date=='2002-09-30')
+        monthly.loc[row,'dt_s']=pd.Timestamp('2002-08-30')
+        panel,audit=prepare_ml_panel(scores,monthly)
+        self.assertEqual(len(panel),92)
+        self.assertEqual(audit['timing']['start_same_day'],1)
+
+    def test_return_must_finish_in_the_target_month_even_after_signal(self):
+        scores,monthly=sample_inputs()
+        bond=monthly.cusip=='B000'
+        monthly.loc[bond & (monthly.date=='2002-08-31'),'sig_dt']=pd.Timestamp('2002-08-15')
+        row=bond & (monthly.date=='2002-09-30')
+        monthly.loc[row,'dt_s']=pd.Timestamp('2002-08-19')
+        monthly.loc[row,'dt_e']=pd.Timestamp('2002-08-20')
+        panel,audit=prepare_ml_panel(scores,monthly)
+        self.assertEqual(len(panel),92)
+        self.assertEqual(audit['timing']['end_on_or_before_formation_month_end'],1)
+
+    def test_missing_exit_remains_in_formation_count(self):
+        scores,monthly=sample_inputs()
+        row=(monthly.cusip=='B000') & (monthly.date=='2002-09-30')
+        monthly.loc[row,'dt_e']=pd.NaT
+        panel,audit=prepare_ml_panel(scores,monthly)
+        self.assertEqual(audit['timing']['formation_candidates'],93)
+        self.assertEqual(audit['timing']['missing_end'],1)
+        self.assertEqual(len(panel),92)
+
+    def test_verify_rejects_a_cached_pre_signal_return(self):
+        from reproduce import verify_return_dates
+        panel,_=prepare_ml_panel(*sample_inputs())
+        verify_return_dates(panel)
+        panel.loc[0,'dt_s']=pd.Timestamp('2002-08-19')
+        with self.assertRaisesRegex(ValueError,'Invalid return dates'):
+            verify_return_dates(panel)
+
     def test_missing_month_is_not_bridged(self):
         scores,monthly=sample_inputs()
         monthly=monthly[monthly.date!=pd.Timestamp('2002-09-30')]

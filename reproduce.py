@@ -61,6 +61,20 @@ def compare_values(actual, expected, tolerance, prefix=''):
             raise ValueError(f'{name}: expected {target!r}, found {value!r}')
 
 
+def verify_return_dates(panel):
+    import pandas as pd
+
+    start = panel.dt_s.dt.normalize()
+    end = panel.dt_e.dt.normalize()
+    signal = panel.formation_signal_date.dt.normalize()
+    formation = panel.formation_date
+    valid = (start.gt(signal) & start.dt.to_period('M').eq(formation.dt.to_period('M'))
+             & formation.dt.is_month_end & panel.date.eq(formation + pd.offsets.MonthEnd(1))
+             & end.gt(formation) & end.le(panel.date))
+    if not valid.all():
+        raise ValueError(f'Invalid return dates in {int((~valid).sum())} prepared rows')
+
+
 def verify_outputs(root, reference, include_benchmarks=False):
     import numpy as np
     import pandas as pd
@@ -75,6 +89,7 @@ def verify_outputs(root, reference, include_benchmarks=False):
         if not path.is_file():
             raise ValueError(f'Missing output: {path}. Run python reproduce.py --run first.')
     panel = pd.read_parquet(required[0])
+    verify_return_dates(panel)
     predictions = pd.read_parquet(required[1])
     managed = pd.read_parquet(required[2])
     diagnostics = pd.read_csv(required[3])
